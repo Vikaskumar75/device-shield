@@ -35,7 +35,10 @@ enum ScreenCaptureProtection {
     if isEnabled, protectedWindow === window { return true }
     if isEnabled { disable() }
 
-    guard let superlayer = window.layer.superlayer,
+    // A window's layer can have a superlayer before the window is shown, so
+    // the superlayer alone doesn't prove the window is on screen.
+    guard window.windowScene != nil, !window.isHidden,
+      let superlayer = window.layer.superlayer,
       let index = superlayer.sublayers?.firstIndex(of: window.layer)
     else { return false }
 
