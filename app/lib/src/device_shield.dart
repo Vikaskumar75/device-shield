@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'results.dart';
+import 'secure_storage.dart';
 
 /// Runtime device-security checks and screen protections.
 ///
@@ -22,6 +23,9 @@ abstract final class DeviceShield {
     'device_shield/native_bridge',
   );
   static const EventChannel _events = EventChannel('device_shield/events');
+
+  /// Encrypted key-value storage for strings such as tokens.
+  static const SecureStorage secureStorage = SecureStorage(_methods);
 
   /// How long a native call may take before it counts as failed.
   @visibleForTesting

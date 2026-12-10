@@ -60,6 +60,7 @@ export default defineConfig({
           items: [
             { label: 'Screenshot protection', slug: 'protection/screenshot' },
             { label: 'App-switcher protection', slug: 'protection/app-switcher' },
+            { label: 'Secure storage', slug: 'protection/secure-storage' },
           ],
         },
         {

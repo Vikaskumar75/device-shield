@@ -112,7 +112,9 @@ argue with them in review.
 - **Never throw across the channel.** An expected failure (timeout, missing
   permission, unsupported OS version) comes back as a result with a failure
   status.
-- **No network access and no persistence** from the SDK itself.
+- **No network access**, and **no persistence** except the values a host
+  app writes through `secureStorage`. The SDK never stores results, events
+  or identifiers of its own.
 - **Never log sensitive data.** That includes device identifiers and
   location values.
 

@@ -5,6 +5,14 @@ All notable changes to this package are documented here. The format follows
 follows [Semantic Versioning](https://semver.org/). Until 1.0.0, minor
 versions may contain breaking changes.
 
+## 0.2.0 (unreleased)
+
+### Storage
+- `DeviceShield.secureStorage` stores strings encrypted: AES-256-GCM under
+  an Android Keystore key (Android 6.0+), and the iOS Keychain (this device
+  only). Failures throw `SecureStorageException` with a
+  `SecureStorageError`. This is the first SDK feature that stores data.
+
 ## 0.1.0
 
 First release.

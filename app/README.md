@@ -38,9 +38,10 @@
 - 📸 **Screen capture.** Block screenshots and screen recording, hide content
   in the app switcher, and get notified when a screenshot is taken.
 - ✅ **Honest results.** A check that doesn't apply says so, and a check that
-  can't run returns `failed`. Nothing throws, and nothing silently passes.
-- 🔒 **Private by design.** No network requests, nothing stored, no data
-  collected.
+  can't run returns `failed`. Checks never throw, and nothing silently
+  passes.
+- 🔒 **Private by design.** No network requests and no data collected. It
+  stores only what your app writes to secure storage.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Vikaskumar75/device-shield/main/app/screenshots/android.png" alt="Example app on Android" width="280">
@@ -61,6 +62,7 @@
 | Screen recording detection | — | ✅ |
 | Screenshot protection | ✅ | Experimental |
 | App-switcher protection | ✅ | ✅ |
+| Secure storage (Keystore / Keychain) | ✅ API 23+ | ✅ |
 
 **Requirements:** Flutter 3.44.8+, Android API 21+, iOS 15.0+.
 

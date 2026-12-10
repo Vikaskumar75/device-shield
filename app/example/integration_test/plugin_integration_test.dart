@@ -35,6 +35,26 @@ void main() {
     }
   });
 
+  testWidgets('secure storage round-trips values', (tester) async {
+    const storage = DeviceShield.secureStorage;
+    await storage.deleteAll();
+
+    expect(await storage.read('token'), isNull);
+    await storage.write('token', 'first ✓');
+    await storage.write('other', 'second');
+    expect(await storage.read('token'), 'first ✓');
+
+    await storage.write('token', 'replaced');
+    expect(await storage.read('token'), 'replaced');
+
+    await storage.delete('token');
+    expect(await storage.read('token'), isNull);
+    expect(await storage.read('other'), 'second');
+
+    await storage.deleteAll();
+    expect(await storage.read('other'), isNull);
+  });
+
   testWidgets('screen protection can be turned on and off', (tester) async {
     final on = await DeviceShield.setAppSwitcherProtection(true);
     final off = await DeviceShield.setAppSwitcherProtection(false);

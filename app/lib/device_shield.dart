@@ -14,3 +14,4 @@ library;
 
 export 'src/device_shield.dart' show DeviceShield;
 export 'src/results.dart';
+export 'src/secure_storage.dart';
