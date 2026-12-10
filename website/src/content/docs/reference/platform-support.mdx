@@ -41,7 +41,7 @@ What has actually been observed running, as of 0.1.0:
 | No crash on attach (Android 14+ permission) | ✓ | — |
 | Developer options | ✓ USB debugging and developer options on and off; a `clear` result needs a phone | ✓ not applicable |
 | Runtime hook detection | ✓ Frida gadget detected; clean app clear | ✓ injected library named like Frida detected; clean app clear |
-| Screen recording detection | Not recording reported; start and stop not yet observed | Not tested |
+| Screen recording detection | ✓ not recording, then recording started; stop not observed (the emulator's recorder fails) | Not tested |
 | Overlay protection | ✓ semi-transparent overlay hidden, obscured taps reported | — |
 | Sensitive copy | ✓ cleared after the delay (after returning, if the app was in the background); newer user copies kept | ✓ |
 | Secure storage | ✓ write, read, replace, delete | ✓ |

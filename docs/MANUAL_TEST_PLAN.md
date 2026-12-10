@@ -131,9 +131,14 @@ app from a release APK:
 | No recording | ✓ `isScreenRecorded()` returned `false` |
 | System screen recorder started (Quick Settings tile, "Single app": the example app) | ✓ `screenRecordingChanges` emitted `true`; the row showed "Yes" |
 
-The emulator's recorder then failed to encode (`IOException: prepare failed`)
-and left its `MediaProjection` session running, and the tile's Stop didn't end
-it, so the `false` transition wasn't observed. On a phone: start the system
+Repeated after an emulator reboot (no projection listed in
+`dumpsys media_projection`) with the combined 0.2.0 build: the row went from
+"No" to "Yes", and `DeviceShield.events` delivered the change (the event log
+showed "Screen recording started").
+
+Both times the emulator's recorder then failed to encode (`IOException:
+prepare failed`) and left its `MediaProjection` session running with no Stop
+control, so the `false` transition wasn't observed. It needs a phone. On a phone: start the system
 screen recorder, then stop it. **Pass:** `screenRecordingChanges` emits
 `true`, then `false`.
 
@@ -232,8 +237,10 @@ Observed 2026-12-10 through the device test:
 | Android 17 emulator, App Attest calls | `isSupported()` is `false`; `generateKey()` returns `unsupported` |
 | iOS 26.5 Simulator | `isSupported()` is `false`; `generateKey()` returns `unsupported` |
 
-`AppAttestTests.swift` (error-code mapping) is linted but not run, like
-the other Swift tests: `swift test` can't resolve UIKit and Flutter.
+`AppAttestTests.swift` and `BiometricAuthTests.swift` (error-code mapping)
+passed on the iOS 26.5 Simulator, run by appending them to the example's
+`RunnerTests.swift` in a copy named `device_shield` (`swift test` can't
+resolve UIKit and Flutter).
 
 Not yet observed, and needed before release:
 
