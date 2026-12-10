@@ -22,6 +22,7 @@
   <a href="https://vikaskumar75.github.io/device-shield/"><b>Documentation</b></a> ·
   <a href="https://vikaskumar75.github.io/device-shield/quick-start/">Quick start</a> ·
   <a href="https://vikaskumar75.github.io/device-shield/reference/api/">API reference</a> ·
+  <a href="https://vikaskumar75.github.io/device-shield/reference/changelog/">Changelog</a> ·
   <a href="https://vikaskumar75.github.io/device-shield/reference/roadmap/">Roadmap</a>
 </p>
 
@@ -29,17 +30,18 @@
 
 ## Features
 
-- 🛡️ **Five device checks.** Root (Android), jailbreak (iOS), emulator or
+- **Five device checks.** Root (Android), jailbreak (iOS), emulator or
   simulator, attached debugger, and mock location.
-- 🔎 **Evidence, not just a boolean.** Every result lists the signals that
+- **Evidence, not just a boolean.** Every result lists the signals that
   fired, each rated strong, medium or weak.
-- ⚖️ **Fewer false positives.** Weak signals common on custom ROMs, emulators
+- **Fewer false positives.** Weak signals common on custom ROMs, emulators
   and debug builds never decide a result on their own.
-- 📸 **Screen capture.** Block screenshots and screen recording, hide content
-  in the app switcher, and get notified when a screenshot is taken.
-- ✅ **Honest results.** A check that doesn't apply says so, and a check that
+- **Screen capture.** Block screenshots and screen recording (Android;
+  experimental on iOS), hide content in the app switcher, and get notified
+  when a screenshot is taken.
+- **Honest results.** A check that doesn't apply says so, and a check that
   can't run returns `failed`. Nothing throws, and nothing silently passes.
-- 🔒 **Private by design.** No network requests, nothing stored, no data
+- **Private by design.** No network requests, nothing stored, no data
   collected.
 
 <p align="center">
@@ -52,15 +54,15 @@
 
 | Feature | Android | iOS |
 |---|:---:|:---:|
-| Root detection | ✅ | — |
-| Jailbreak detection | — | ✅ |
-| Emulator / simulator detection | ✅ | ✅ |
-| Debugger detection | ✅ | ✅ |
-| Mock location detection | ✅ | Limited |
-| Screenshot detection | ✅ API 34+ | ✅ |
-| Screen recording detection | — | ✅ |
-| Screenshot protection | ✅ | Experimental |
-| App-switcher protection | ✅ | ✅ |
+| Root detection | | — |
+| Jailbreak detection | — | |
+| Emulator / simulator detection | | |
+| Debugger detection | | |
+| Mock location detection | | Limited |
+| Screenshot detection | API 34+ | |
+| Screen recording detection | — | |
+| Screenshot protection | | Experimental |
+| App-switcher protection | | |
 
 **Requirements:** Flutter 3.44.8+, Android API 21+, iOS 15.0+.
 
@@ -145,7 +147,9 @@ DeviceShield.screenRecordingChanges.listen((isRecorded) {
 ```
 
 See the [example app](https://github.com/Vikaskumar75/device-shield/tree/main/app/example)
-for every feature on one screen.
+for every feature on one screen, and the guides for
+[protecting a sensitive screen](https://vikaskumar75.github.io/device-shield/guides/protect-sensitive-screens/)
+and [sending results to your backend](https://vikaskumar75.github.io/device-shield/guides/report-to-backend/).
 
 ## Security model
 
@@ -171,9 +175,10 @@ page.
 
 ## Roadmap
 
-Coming soon: runtime hook detection (Frida, Xposed), app integrity (Play
-Integrity / App Attest), developer options and overlay detection, Android 15
-screen-recording detection, and improved iOS mock location. See the
+Possible future work, not scheduled: runtime hook detection (Frida,
+Xposed), app integrity (Play Integrity / App Attest), developer options and
+overlay detection, Android 15 screen-recording detection, and improved iOS
+mock location. See the
 [roadmap](https://vikaskumar75.github.io/device-shield/reference/roadmap/).
 
 ## Contributing

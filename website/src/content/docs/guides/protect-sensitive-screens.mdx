@@ -1,0 +1,100 @@
+---
+title: Protect a sensitive screen
+description: Gate a screen on the device's risk signals and keep its content out of screenshots and the app switcher.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+A typical pattern for a payments, health or account screen: check the device
+when the screen opens, adapt if it looks risky, and keep the content out of
+captures while the screen is visible.
+
+<Steps>
+
+1. **Turn protection on when the screen opens, and off when it closes.**
+   Protection is app-wide, so scope it to the screens that need it.
+
+2. **Run the checks you care about.** Treat `failed` as unknown, not as safe.
+
+3. **Respond proportionately.** Prefer extra verification over a hard block.
+   See [Security model](../../concepts/security-model/#false-positives).
+
+</Steps>
+
+## Example
+
+```dart title="lib/payment_screen.dart"
+import 'package:device_shield/device_shield.dart';
+import 'package:flutter/material.dart';
+
+class PaymentScreen extends StatefulWidget {
+  const PaymentScreen({super.key});
+
+  @override
+  State<PaymentScreen> createState() => _PaymentScreenState();
+}
+
+class _PaymentScreenState extends State<PaymentScreen> {
+  late final Future<SecurityReport> _report = DeviceShield.check();
+
+  @override
+  void initState() {
+    super.initState();
+    DeviceShield.setScreenshotProtection(true);
+    DeviceShield.setAppSwitcherProtection(true);
+  }
+
+  @override
+  void dispose() {
+    DeviceShield.setScreenshotProtection(false);
+    DeviceShield.setAppSwitcherProtection(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<SecurityReport>(
+      future: _report,
+      builder: (context, snapshot) {
+        final report = snapshot.data;
+        if (report == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final risky = report.root.detected ||
+            report.jailbreak.detected ||
+            report.debugger.detected;
+        if (risky || report.anyFailed) {
+          return const StepUpVerification(); // your own extra check
+        }
+        return const PaymentForm();
+      },
+    );
+  }
+}
+```
+
+`StepUpVerification` and `PaymentForm` stand in for your own widgets.
+
+## What each platform does
+
+| | Android | iOS |
+|---|---|---|
+| Screenshots and recordings | Black image (`FLAG_SECURE`) | Experimental; not yet verified on a device |
+| App switcher / Recents | Thumbnail hidden | Snapshot blurred |
+
+<Aside type="tip">
+  On iOS, add [screenshot detection](../../detection/screenshot/) and
+  [screen-recording detection](../../detection/screen-recording/) so you
+  know when content was captured, rather than relying on blocking alone.
+</Aside>
+
+## Things to know
+
+- **Protection is a window flag, not per widget.** Leaving it on after the
+  screen closes blocks screenshots everywhere in your app.
+- **Calling it too early returns `failed`.** If there's no window yet, for
+  example before `runApp` has shown anything, call it again once your UI is
+  on screen.
+- **The two protections share one flag on Android.** Screenshots stay
+  blocked until both are off. See
+  [App-switcher protection](../../protection/app-switcher/#android).

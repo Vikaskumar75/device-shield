@@ -1,0 +1,74 @@
+---
+title: Send results to your backend
+description: Report device_shield signals alongside sensitive requests so your server can weigh them.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+On-device checks can be bypassed, so the most useful place for their results
+is your server's risk logic, next to everything else you know about the
+request. Send the signals, not just a boolean: they let you change how much
+each one counts without shipping a new app version.
+
+## Build a payload
+
+The result types are plain Dart objects. Map them to JSON yourself, so the
+format is the one your backend expects:
+
+```dart title="lib/device_risk.dart"
+import 'package:device_shield/device_shield.dart';
+
+Future<Map<String, Object?>> deviceRiskPayload() async {
+  final report = await DeviceShield.check();
+  return {
+    for (final result in report.all)
+      result.type.name: {
+        'status': result.status.name,
+        'signals': [
+          for (final signal in result.signals)
+            {'id': signal.id, 'strength': signal.strength.name},
+        ],
+        if (result.error != null) 'error': result.error,
+      },
+  };
+}
+```
+
+A rooted Android device might produce:
+
+```json
+{
+  "root": {
+    "status": "detected",
+    "signals": [
+      { "id": "su_binary_path", "strength": "strong" },
+      { "id": "busybox_present", "strength": "weak" }
+    ]
+  },
+  "jailbreak": { "status": "notApplicable", "signals": [] },
+  "emulator": { "status": "clear", "signals": [] },
+  "debugger": { "status": "clear", "signals": [] },
+  "mockLocation": { "status": "clear", "signals": [] }
+}
+```
+
+Attach it to the requests that matter, such as sign-in, payments or a
+change of account details, rather than sending it on every call.
+
+## On the server
+
+- **Treat it as one input.** A client can send anything. Combine it with
+  your other fraud signals, and never let it grant access on its own.
+- **Log before you act.** Record what real users send for a few weeks, then
+  decide per signal what each one should trigger.
+- **Handle `failed` deliberately.** It means the check couldn't run, not that
+  the device is clean.
+- **Pair it with attestation** when you need to trust the client itself:
+  [Play Integrity](https://developer.android.com/google/play/integrity) on
+  Android and [App Attest](https://developer.apple.com/documentation/devicecheck)
+  on iOS.
+
+<Aside type="note">
+  `device_shield` makes no network requests. Sending results anywhere is
+  your app's decision, and your privacy policy should cover it.
+</Aside>
