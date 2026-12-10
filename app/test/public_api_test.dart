@@ -23,6 +23,7 @@ void main() {
       emulator: clear,
       debugger: clear,
       mockLocation: MockLocationResult(status: CheckStatus.clear),
+      hooking: clear,
     );
 
     expect(types, hasLength(7));
@@ -39,6 +40,7 @@ void main() {
       DeviceShield.checkDebugger,
       DeviceShield.checkMockLocation,
       DeviceShield.checkDeveloperOptions,
+      DeviceShield.checkHooking,
       DeviceShield.isScreenRecorded,
       DeviceShield.setScreenshotProtection,
       DeviceShield.setAppSwitcherProtection,

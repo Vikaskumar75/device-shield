@@ -32,6 +32,17 @@ versions may contain breaking changes.
   `DETECT_SCREEN_RECORDING` permission. Only recorders that use
   `MediaProjection` are reported.
 
+- `CheckType` has a new value, `hooking`. An exhaustive `switch` over
+  `CheckType` needs a case for it.
+- `SecurityReport` has a new required field, `hooking`, and `check()` now
+  runs the hook check too.
+
+### Detection
+- `DeviceShield.checkHooking()` detects Frida, Xposed / LSPosed and
+  Substrate-family hooking frameworks on Android and iOS. It's string
+  matching, so renamed or hidden frameworks can evade it; run it at
+  sensitive moments, because Frida can attach at any time.
+
 ## 0.1.0
 
 First release.

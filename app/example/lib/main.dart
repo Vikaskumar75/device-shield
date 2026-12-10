@@ -252,6 +252,7 @@ class _CheckTile extends StatelessWidget {
     CheckType.debugger: 'Debugger',
     CheckType.mockLocation: 'Mock location',
     CheckType.developerOptions: 'Developer options (not in check())',
+    CheckType.hooking: 'Runtime hooks',
   };
 
   @override

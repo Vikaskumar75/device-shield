@@ -57,6 +57,7 @@
 | Emulator / simulator detection | ✅ | ✅ |
 | Debugger detection | ✅ | ✅ |
 | Mock location detection | ✅ | Limited |
+| Runtime hook detection (Frida, Xposed, Substrate) | ✅ | ✅ |
 | Developer options detection | ✅ | — |
 | Screenshot detection | ✅ API 34+ | ✅ |
 | Screen recording detection | ✅ API 35+ | ✅ |

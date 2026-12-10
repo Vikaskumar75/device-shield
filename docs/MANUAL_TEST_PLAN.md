@@ -136,3 +136,31 @@ and left its `MediaProjection` session running, and the tile's Stop didn't end
 it, so the `false` transition wasn't observed. On a phone: start the system
 screen recorder, then stop it. **Pass:** `screenRecordingChanges` emits
 `true`, then `false`.
+
+## 7. Runtime hook detection
+
+Observed 2026-12-10:
+
+| Scenario | Where | Result |
+|---|---|---|
+| Clean debug build | Android 17 emulator (API 37) | ✓ `clear` |
+| Clean release build | Android 17 emulator (API 37) | ✓ `clear` |
+| Frida gadget 17.31.1 (arm64) loaded at start-up, listen mode | Android 17 emulator (API 37), debug build | ✓ `detected`: `frida_in_memory`, `frida_threads` (the `frida-gadget` thread), `glib_threads` |
+| Clean debug build | iOS 26.5 Simulator | ✓ `clear` |
+| A dummy library named `FridaGadget.dylib` inserted with `DYLD_INSERT_LIBRARIES` | iOS 26.5 Simulator | ✓ `detected`: `frida_in_memory`, `dyld_env_var` |
+
+To repeat the Android gadget run: put `libfrida-gadget.so` (from Frida's
+GitHub releases) in `example/android/app/src/debug/jniLibs/arm64-v8a/`, with
+a `libfrida-gadget.config.so` next to it containing
+`{"interaction":{"type":"listen","on_load":"resume"}}`, set
+`packaging.jniLibs.useLegacyPackaging = true`, and call
+`System.loadLibrary("frida-gadget")` in `MainActivity`. Never commit the
+gadget.
+
+Not yet observed:
+- `frida-server` attaching to a running app (needs a rootable emulator image).
+  A script must be loaded for `gum-js-loop` to appear.
+- Xposed / LSPosed and Substrate on real hooked devices. The logic is covered
+  by unit tests only.
+- The real Frida gadget on iOS. Frida's iOS gadget is built for devices, not
+  the Simulator, so this needs a physical iPhone.

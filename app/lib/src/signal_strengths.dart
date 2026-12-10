@@ -47,6 +47,14 @@ const Map<String, SignalStrength> signalStrengths = {
   'usb_debugging_enabled': SignalStrength.strong,
   'wireless_debugging_enabled': SignalStrength.strong,
 
+  // Hooking. gmain and gdbus are GLib thread names that Frida uses but other
+  // libraries can start too, so they never decide alone.
+  'frida_in_memory': SignalStrength.strong,
+  'frida_threads': SignalStrength.strong,
+  'xposed_in_process': SignalStrength.strong,
+  'hook_library_in_memory': SignalStrength.strong,
+  'glib_threads': SignalStrength.weak,
+
   // Mock location
   'mock_provider_flag': SignalStrength.strong,
   'mock_app_selected_for_this_app': SignalStrength.strong,

@@ -24,6 +24,7 @@ A static class. There's nothing to initialise, and no method throws.
 | `checkDebugger()` | `Future<CheckResult>` | |
 | `checkMockLocation()` | `Future<MockLocationResult>` | Location signals need your app's location permission |
 | `checkDeveloperOptions()` | `Future<CheckResult>` | Android; `notApplicable` on iOS. **Not** run by `check()` |
+| `checkHooking()` | `Future<CheckResult>` | Frida, Xposed, Substrate. Run it at sensitive moments |
 
 On Android, checks run on a background thread and one at a time. A check
 that takes longer than 5 seconds comes back as `failed`.
@@ -47,7 +48,7 @@ many places as you like.
 
 | Member | Type | Meaning |
 |---|---|---|
-| `type` | `CheckType` | `root`, `jailbreak`, `emulator`, `debugger`, `mockLocation` or `developerOptions` |
+| `type` | `CheckType` | `root`, `jailbreak`, `emulator`, `debugger`, `mockLocation`, `hooking` or `developerOptions` |
 | `status` | `CheckStatus` | `detected`, `clear`, `notApplicable` or `failed` |
 | `detected` | `bool` | `status == CheckStatus.detected` |
 | `signals` | `List<Signal>` | Every signal that fired, including weak ones |
@@ -73,7 +74,7 @@ A `CheckResult` with two extra fields:
 
 | Member | Type | Meaning |
 |---|---|---|
-| `root`, `jailbreak`, `emulator`, `debugger` | `CheckResult` | One per check |
+| `root`, `jailbreak`, `emulator`, `debugger`, `hooking` | `CheckResult` | One per check |
 | `mockLocation` | `MockLocationResult` | |
 | `all` | `List<CheckResult>` | Every result |
 | `detections` | `List<CheckResult>` | Results with `detected` |

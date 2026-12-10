@@ -180,6 +180,9 @@ void main() {
         },
         'checkDebugger': PlatformException(code: 'X'),
         'checkMockLocation': {'signals': <String>[], 'applicable': true},
+        'checkHooking': {
+          'signals': ['glib_threads'],
+        },
       });
 
       final report = await DeviceShield.check();
@@ -188,7 +191,8 @@ void main() {
       expect(report.jailbreak.status, CheckStatus.notApplicable);
       expect(report.emulator.status, CheckStatus.detected);
       expect(report.debugger.status, CheckStatus.failed);
-      expect(report.all, hasLength(5));
+      expect(report.hooking.status, CheckStatus.clear);
+      expect(report.all, hasLength(6));
       expect(report.detections.map((r) => r.type), [CheckType.emulator]);
       expect(report.anyDetected, isTrue);
       expect(report.anyFailed, isTrue);
