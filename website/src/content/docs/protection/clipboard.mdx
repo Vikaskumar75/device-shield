@@ -1,0 +1,52 @@
+---
+title: Clipboard protection
+description: Copy one-time codes and account numbers so they don't linger on the clipboard, on Android and iOS.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+When your app offers a copy button for something sensitive, such as a
+one-time code, an account number or a recovery key, copy it with
+`copySensitive` instead of `Clipboard.setData`:
+
+```dart
+final copied = await DeviceShield.copySensitive(
+  accountNumber,
+  clearAfter: const Duration(seconds: 60), // the default is 1 minute
+);
+```
+
+After `clearAfter`, the text is removed, but **only if it's still what's on the
+clipboard**. If the user copied something else in the meantime, that's left
+alone. This is what password managers do: they clear what they copied, never
+the whole clipboard.
+
+## iOS
+
+- The pasteboard item gets an expiry date, so the system removes it even if
+  your app is suspended or closed.
+- The item is local-only, so it doesn't reach the user's other Apple devices
+  through Universal Clipboard.
+
+## Android
+
+- The clip is marked sensitive. On Android 13+ the system's copy
+  confirmation and keyboards hide its preview.
+- The plugin removes the clip after the delay. Android 10+ hides the
+  clipboard from apps in the background, so if your app is in the background
+  at that moment, the clip is removed as soon as your app is back in front.
+- Android 13+ also clears the clipboard by itself after a while.
+
+<Aside type="caution">
+  On Android the removal needs your app's process to be alive. If the system
+  kills the app while it's in the background, the text stays until Android
+  clears it or the user copies something else.
+</Aside>
+
+## Limitations
+
+- Clipboard history in keyboards and some Android skins can keep a copy that
+  no app can remove.
+- It doesn't stop the user from copying text in your text fields. Use
+  `obscureText`, which already blocks copying, or turn off selection on
+  fields that show secrets.

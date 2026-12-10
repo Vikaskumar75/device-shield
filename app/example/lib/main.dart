@@ -128,6 +128,18 @@ class _HomePageState extends State<HomePage> {
     _log('Overlay protection ${enabled ? 'on' : 'off'}: ${result.name}');
   }
 
+  Future<void> _copyAccountNumber() async {
+    final copied = await DeviceShield.copySensitive(
+      '4821 0000 1234',
+      clearAfter: const Duration(seconds: 15),
+    );
+    _log(
+      copied
+          ? 'Account number copied; cleared in 15 s'
+          : 'Account number not copied',
+    );
+  }
+
   void _log(String message) {
     if (!mounted) return;
     final time = TimeOfDay.now().format(context);
@@ -195,11 +207,16 @@ class _HomePageState extends State<HomePage> {
                 null => 'Unknown on this platform',
               }),
             ),
-            const Card(
+            Card(
               child: ListTile(
-                leading: Icon(Icons.account_balance),
-                title: Text('Sample sensitive content'),
-                subtitle: Text('Account •••• 4821 · Balance 12,450.00'),
+                leading: const Icon(Icons.account_balance),
+                title: const Text('Sample sensitive content'),
+                subtitle: const Text('Account •••• 4821 · Balance 12,450.00'),
+                trailing: IconButton(
+                  tooltip: 'Copy account number',
+                  icon: const Icon(Icons.copy),
+                  onPressed: _copyAccountNumber,
+                ),
               ),
             ),
             const SizedBox(height: 24),

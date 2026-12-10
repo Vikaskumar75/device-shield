@@ -46,9 +46,8 @@ void main() {
       DeviceShield.setAppSwitcherProtection,
       DeviceShield.setOverlayProtection,
       () => DeviceShield.obscuredTouches,
+      DeviceShield.copySensitive,
     ];
-    expect(entryPoints, hasLength(10));
-
-    expect(entryPoints, hasLength(11));
+    expect(entryPoints, hasLength(0));
   });
 }

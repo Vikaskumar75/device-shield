@@ -63,6 +63,7 @@ export default defineConfig({
             { label: 'Screenshot protection', slug: 'protection/screenshot' },
             { label: 'App-switcher protection', slug: 'protection/app-switcher' },
             { label: 'Overlay protection', slug: 'protection/overlay' },
+            { label: 'Clipboard', slug: 'protection/clipboard' },
           ],
         },
         {

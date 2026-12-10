@@ -15,6 +15,7 @@ import com.geekyants.device_shield.detection.ScreenRecordingDetector
 import com.geekyants.device_shield.detection.ScreenshotDetector
 import com.geekyants.device_shield.protection.OverlayProtection
 import com.geekyants.device_shield.protection.ScreenCaptureProtection
+import com.geekyants.device_shield.protection.SensitiveClipboard
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -145,6 +146,12 @@ class DeviceShieldPlugin internal constructor(
             "setScreenshotProtection" -> setProtection(call, result) { screenshotProtection = it }
 
             "isScreenCaptureActive" -> result.success(ScreenRecordingDetector.check())
+
+            "copySensitive" -> {
+                val text = call.argument<String>("text") ?: ""
+                val clearAfterMillis = call.argument<Number>("clearAfterMillis")?.toLong() ?: 0L
+                result.success(mapOf("copied" to SensitiveClipboard.copy(applicationContext, text, clearAfterMillis)))
+            }
 
             // FLAG_SECURE also hides the Recents thumbnail, so on Android both
             // protections are the same flag. Each keeps its own state, and the

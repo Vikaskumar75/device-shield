@@ -30,8 +30,6 @@ These come up often but are deliberately out of scope:
 - **SSL pinning.** Dart's HTTP stack doesn't go through the native network
   layer, so native pinning wouldn't cover it, and a pin mistake can lock every
   user out. Use Dart's `SecurityContext` in your HTTP client instead.
-- **Clipboard protection.** Flutter text fields already let you control copy
-  and paste per field.
 - **Policy or rule engines, and remote event reporting.** Your app decides what
   to do with a result, and sends it to your own backend if you need that.
 

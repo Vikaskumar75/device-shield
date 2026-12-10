@@ -40,6 +40,7 @@ that takes longer than 5 seconds comes back as `failed`.
 | `setAppSwitcherProtection(bool)` | `Future<ProtectionResult>` | See [App-switcher protection](../../protection/app-switcher/) |
 | `setOverlayProtection(bool)` | `Future<ProtectionResult>` | Android; see [Overlay protection](../../protection/overlay/) |
 | `obscuredTouches` | `Stream<void>` | Fires for a tap through another app's window. Android |
+| `copySensitive(String, {clearAfter})` | `Future<bool>` | See [Clipboard protection](../../protection/clipboard/) |
 
 The streams share one native connection, so you can listen to them from as
 many places as you like.

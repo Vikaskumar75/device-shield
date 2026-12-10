@@ -43,6 +43,12 @@ versions may contain breaking changes.
   matching, so renamed or hidden frameworks can evade it; run it at
   sensitive moments, because Frida can attach at any time.
 
+### Clipboard
+- `DeviceShield.copySensitive(text, clearAfter:)` copies text and removes it
+  after a delay, only if it's still on the clipboard. iOS uses the
+  pasteboard's expiry and keeps the item off other devices; Android marks the
+  clip sensitive (preview hidden on Android 13+).
+
 ## 0.1.0
 
 First release.

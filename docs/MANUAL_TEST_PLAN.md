@@ -164,3 +164,19 @@ Not yet observed:
   by unit tests only.
 - The real Frida gadget on iOS. Frida's iOS gadget is built for devices, not
   the Simulator, so this needs a physical iPhone.
+
+## 8. Clipboard protection
+
+Observed 2026-12-10 with the integration test (2-second delay) and the example
+app:
+
+| Scenario | Android 17 emulator (API 37) | iOS 26.5 Simulator |
+|---|---|---|
+| Text is on the clipboard, then removed after the delay | ✓ | ✓ |
+| Text the user copied afterwards is left alone | ✓ | ✓ |
+| App in the background when the delay ends | ✓ removed once the app was back in front (not while in the background) | Not tested |
+| Preview hidden in the system's copy confirmation | ✓ shown as dots | — |
+
+Not yet observed: Universal Clipboard staying off a paired Mac (needs a
+physical iPhone signed in to the same Apple Account), and the iOS expiry while
+the app is suspended.
