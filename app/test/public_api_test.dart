@@ -15,6 +15,8 @@ void main() {
       const CheckResult(type: CheckType.root, status: CheckStatus.clear),
       const MockLocationResult(status: CheckStatus.clear),
       ProtectionResult.applied,
+      BiometricAvailability.available,
+      BiometricResult.success,
     ];
     const clear = CheckResult(type: CheckType.root, status: CheckStatus.clear);
     const report = SecurityReport(
@@ -25,7 +27,7 @@ void main() {
       mockLocation: MockLocationResult(status: CheckStatus.clear),
     );
 
-    expect(types, hasLength(7));
+    expect(types, hasLength(9));
     expect(report.anyDetected, isFalse);
   });
 
@@ -41,7 +43,9 @@ void main() {
       DeviceShield.isScreenRecorded,
       DeviceShield.setScreenshotProtection,
       DeviceShield.setAppSwitcherProtection,
+      DeviceShield.biometricAvailability,
+      DeviceShield.authenticateWithBiometrics,
     ];
-    expect(entryPoints, hasLength(9));
+    expect(entryPoints, hasLength(11));
   });
 }

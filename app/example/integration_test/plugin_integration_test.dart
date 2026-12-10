@@ -35,6 +35,20 @@ void main() {
     }
   });
 
+  // Availability only: an authenticate call would wait for a person.
+  testWidgets('biometric availability can be read', (tester) async {
+    final availability = await DeviceShield.biometricAvailability();
+
+    // ignore: avoid_print
+    print('biometricAvailability: ${availability.name}');
+    expect(
+      availability,
+      isNot(
+        anyOf(BiometricAvailability.error, BiometricAvailability.unsupported),
+      ),
+    );
+  });
+
   testWidgets('screen protection can be turned on and off', (tester) async {
     final on = await DeviceShield.setAppSwitcherProtection(true);
     final off = await DeviceShield.setAppSwitcherProtection(false);

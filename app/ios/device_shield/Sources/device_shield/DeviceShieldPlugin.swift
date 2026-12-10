@@ -34,6 +34,8 @@ public class DeviceShieldPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
   private var bridgeChannel: FlutterMethodChannel?
   private var eventChannel: FlutterEventChannel?
 
+  private var isAuthenticating = false
+
   public static func register(with registrar: FlutterPluginRegistrar) {
     let instance = DeviceShieldPlugin()
 
@@ -112,11 +114,34 @@ public class DeviceShieldPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
       let enabled = (call.arguments as? [String: Any])?["enabled"] as? Bool ?? false
       let applied = enabled ? AppSwitcherProtection.enable() : AppSwitcherProtection.disable()
       result(["applied": applied])
+    case "biometricAvailability":
+      result(["status": BiometricAuth.availability()])
+    case "authenticateWithBiometrics":
+      authenticateWithBiometrics(call.arguments as? [String: Any] ?? [:], result: result)
     default:
       // Bridge transport is registered; most detector/security method
       // handlers don't exist yet — that is out of scope until each one's
       // own milestone lands.
       result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func authenticateWithBiometrics(
+    _ arguments: [String: Any], result: @escaping FlutterResult
+  ) {
+    // One prompt at a time, as on Android.
+    guard !isAuthenticating else {
+      result(["status": "error"])
+      return
+    }
+    isAuthenticating = true
+    BiometricAuth.authenticate(
+      reason: arguments["reason"] as? String ?? "",
+      cancelLabel: arguments["cancelLabel"] as? String ?? ""
+    ) { status in
+      // Captured strongly so the reply is always sent.
+      self.isAuthenticating = false
+      result(["status": status])
     }
   }
 

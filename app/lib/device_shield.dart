@@ -12,5 +12,6 @@
 /// ```
 library;
 
+export 'src/biometrics.dart';
 export 'src/device_shield.dart' show DeviceShield;
 export 'src/results.dart';

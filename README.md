@@ -61,6 +61,7 @@
 | Screen recording detection | — | ✅ |
 | Screenshot protection | ✅ | Experimental |
 | App-switcher protection | ✅ | ✅ |
+| Biometric authentication | ✅ API 28+ | ✅ |
 
 **Requirements:** Flutter 3.44.8+, Android API 21+, iOS 15.0+.
 
