@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.head { position: absolute; left: 160px; top: 130px; width: 1300px; }
+.row { position: absolute; left: 160px; right: 160px; top: 430px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.p { padding: 40px 38px; height: 400px; display: flex; flex-direction: column; gap: 22px; }
+.p code { align-self: flex-start; font: 600 22px/1 var(--mono); padding: 10px 14px; border-radius: 10px; }
+.p b { font: 700 36px/1.15 var(--sans); letter-spacing: -.015em; }
+.p span { font: 400 25px/1.45 var(--sans); color: #a9afbd; }
+.c1 { background: rgba(138,144,160,.16); color: #c3c8d4; }
+.c2 { background: rgba(248,113,113,.14); color: var(--bad); }
+.c3 { background: rgba(45,212,191,.12); color: var(--accent); }
+</style></head><body>
+<div class="stage">
+  <div class="grid"></div><div class="glow"></div>
+  <div class="head">
+    <div class="eyebrow rise">Honest by design</div>
+    <div class="h2 rise" style="margin-top:22px;animation-delay:.15s">A security SDK that overclaims<br><span class="grad-text">is worse than none.</span></div>
+  </div>
+  <div class="row" id="r">
+    <div class="card p"><code class="c1">notApplicable</code><b>Says when a check can't run</b><span>Ask for jailbreak detection on Android and you get “not applicable”, never a false “clear”.</span></div>
+    <div class="card p"><code class="c2">failed</code><b>Fails loudly</b><span>A check that errors or times out comes back as failed. It never quietly turns into a clean result.</span></div>
+    <div class="card p"><code class="c3">risk signals</code><b>Not a guarantee</b><span>Checks raise the cost of tampering. For hard decisions, verify Play Integrity or App Attest on your server.</span></div>
+  </div>
+</div>
+<script>
+const dur = parseFloat(new URLSearchParams(location.search).get('dur') || '10');
+[...document.querySelectorAll('#r .p')].forEach((el, i) => {
+  el.classList.add('rise');
+  el.style.animationDelay = [dur * .18, dur * .38, dur * .60][i] + 's';
+});
+</script>
+</body></html>

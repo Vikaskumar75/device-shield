@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 56px; }
+.mark { display: flex; align-items: center; gap: 30px; }
+.mark img { width: 120px; height: 120px; filter: drop-shadow(0 20px 50px rgba(45,212,191,.35)); }
+.mark .word { font: 800 110px/1 var(--sans); letter-spacing: -.04em; }
+.links { display: grid; grid-template-columns: repeat(3, 440px); gap: 26px; }
+.l { padding: 30px 32px; display: flex; flex-direction: column; gap: 14px; }
+.l .k { font: 600 18px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.l .v { font: 600 25px/1.3 var(--mono); }
+.cmd { font: 500 32px/1 var(--mono); padding: 22px 34px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--surface); }
+.cmd span { color: var(--accent); margin-right: 16px; }
+</style></head><body>
+<div class="stage">
+  <div class="grid"></div><div class="glow"></div><div class="glow b"></div>
+  <div class="wrap">
+    <div class="mark pop"><img src="assets/shield.svg"><div class="word">device_shield</div></div>
+    <div class="cmd rise" style="animation-delay:.5s"><span>$</span>flutter pub add device_shield</div>
+    <div class="links">
+      <div class="card l rise" style="animation-delay:1.0s"><div class="k">Package</div><div class="v">pub.dev/packages/<br>device_shield</div></div>
+      <div class="card l rise" style="animation-delay:1.3s"><div class="k">Docs</div><div class="v">vikaskumar75.github.io/<br>device-shield</div></div>
+      <div class="card l rise" style="animation-delay:1.6s"><div class="k">Source</div><div class="v">github.com/Vikaskumar75/<br>device-shield</div></div>
+    </div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,60 @@
+/* Shared look for every scene: 1920x1080, brand colours from website/src/styles/theme.css */
+@font-face { font-family: 'Inter'; src: url(assets/fonts/Inter.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'JetBrains Mono'; src: url(assets/fonts/JetBrainsMono.woff2) format('woff2'); font-weight: 100 800; font-display: block; }
+:root {
+  --bg: #0a0d13;
+  --surface: #10141c;
+  --raised: #151a24;
+  --border: #222836;
+  --border-strong: #313849;
+  --text: #e8ebf2;
+  --muted: #8a90a0;
+  --accent: #2dd4bf;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --grad: linear-gradient(120deg, #2dd4bf 0%, #38bdf8 55%, #818cf8 100%);
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text);
+  font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+.stage { position: absolute; inset: 0; overflow: hidden; }
+.grid { position: absolute; inset: -40px;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 30%, transparent 80%);
+  animation: drift var(--dur) linear both; }
+.glow { position: absolute; width: 1400px; height: 900px; left: 260px; top: -260px;
+  background: radial-gradient(closest-side, rgba(45,212,191,.16), transparent);
+  filter: blur(20px); }
+.glow.b { left: 900px; top: 400px; background: radial-gradient(closest-side, rgba(129,140,248,.12), transparent); }
+.grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.eyebrow { font: 600 22px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+.h1 { font: 800 96px/1.02 var(--sans); letter-spacing: -.035em; }
+.h2 { font: 750 68px/1.08 var(--sans); letter-spacing: -.03em; }
+.lead { font: 400 32px/1.45 var(--sans); color: #b9bfcc; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+  box-shadow: 0 40px 80px -40px rgba(0,0,0,.7); }
+.chip { display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: var(--raised); font: 500 26px/1 var(--mono); }
+.pill { font: 600 18px/1 var(--mono); padding: 6px 10px; border-radius: 8px; }
+.pill.strong { background: rgba(251,191,36,.14); color: var(--warn); }
+.pill.medium { background: rgba(56,189,248,.14); color: #7dd3fc; }
+.pill.weak { background: rgba(138,144,160,.16); color: var(--muted); }
+.mono { font-family: var(--mono); }
+/* Fade the whole scene in and out; --dur is the scene length set by the renderer. */
+.stage { animation: sceneIn .5s ease-out both, sceneOut .5s ease-in both;
+  animation-delay: 0s, calc(var(--dur) - .5s); }
+@keyframes sceneIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes sceneOut { from { opacity: 1 } to { opacity: 0 } }
+@keyframes drift { from { transform: translate(0,0) } to { transform: translate(-64px,-32px) } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px) } to { opacity: 1; transform: none } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.86) } 70% { opacity: 1; transform: scale(1.03) } 100% { transform: scale(1) } }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fadeOut { from { opacity: 1 } to { opacity: 0 } }
+.rise { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+.pop { animation: pop .6s cubic-bezier(.2,.8,.2,1) both; }
+.fade { animation: fade .6s ease-out both; }

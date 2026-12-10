@@ -1,0 +1,11 @@
+n01|Your Flutter app has no idea where it's running. A rooted phone. An emulator. A debugger attached to the process. A spoofed G P S location.
+n02|device shield is an open-source Flutter plugin that tells you, on Android and iOS, from one Dart API.
+n03|Install it with one command. Then a single call, DeviceShield dot check, runs every detection at once.
+n04|Every result is more than a yes or no. It lists the signals that fired, and how strong each one is, so the evidence is always there to audit.
+n05|Here it is on an Android emulator. Each check shows its status, and the exact signals behind it. The emulator is flagged straight away.
+n06|Turn on screenshot protection, and screenshots, screen recordings, and the recent apps preview all come out blank.
+n07|On iOS, the same Dart code runs natively in Swift. The Simulator is flagged, and root reports not applicable, instead of a misleading clear.
+n08|Every check, protection change, and screenshot also arrives on a single events stream, ready to forward to your backend.
+n09|Version zero point two goes further. Runtime hook detection for Frida and Xposed. Play Integrity and App Attest. Developer options and overlay protection. Sensitive clipboard copies, secure storage, and biometrics.
+n10|And it's honest about its limits. A check that can't run says so. A check that fails, fails loudly. For hard decisions, pair it with server-side attestation.
+n11|device shield. Find it on pub dot dev, read the docs, and star it on GitHub.

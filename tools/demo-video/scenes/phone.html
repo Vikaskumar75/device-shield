@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+/* Footage scene. mode=bg: background + text, phone screen left dark (the clip is overlaid by ffmpeg).
+   mode=bezel: only the phone bezel on a transparent page, overlaid above the clip. */
+.left { position: absolute; left: 150px; top: 0; bottom: 0; width: 860px; display: flex; flex-direction: column; justify-content: center; gap: 26px; }
+.callouts { display: flex; flex-direction: column; gap: 18px; margin-top: 22px; }
+.co { display: flex; gap: 18px; align-items: flex-start; padding: 22px 26px; border-radius: 16px; background: var(--surface);
+  border: 1px solid var(--border); font: 500 28px/1.35 var(--sans); }
+.co i { flex: none; width: 12px; height: 12px; border-radius: 50%; margin-top: 12px; background: var(--accent);
+  box-shadow: 0 0 0 6px rgba(45,212,191,.14); }
+.co.warn i { background: var(--warn); box-shadow: 0 0 0 6px rgba(251,191,36,.14); }
+.co small { display: block; font: 400 22px/1.35 var(--sans); color: var(--muted); margin-top: 6px; }
+.phone { position: absolute; border-radius: 64px; background: #05070a;
+  box-shadow: 0 0 0 2px #2a303c, 0 0 0 16px #141821, 0 0 0 18px #2a303c, 0 80px 120px -40px rgba(0,0,0,.95); }
+.glowp { position: absolute; width: 900px; height: 1100px; filter: blur(40px);
+  background: radial-gradient(closest-side, rgba(45,212,191,.13), transparent); }
+body.bezel, body.bezel html { background: transparent !important; }
+body.bezel .stage { animation: none; background: transparent; }
+</style></head><body>
+<div class="stage" id="stage"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const cfg = JSON.parse(decodeURIComponent(q.get('cfg')));
+const dur = parseFloat(q.get('dur') || '10');
+const st = document.getElementById('stage');
+const r = cfg.rect; // screen rect {x,y,w,h}
+if (q.get('mode') === 'bezel') {
+  document.body.classList.add('bezel');
+  document.documentElement.style.background = 'transparent';
+  st.innerHTML = `<svg width="1920" height="1080" style="position:absolute;inset:0">
+    <defs><mask id="m"><rect width="1920" height="1080" fill="#fff"/>
+      <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="46" fill="#000"/></mask></defs>
+    <rect x="${r.x-18}" y="${r.y-18}" width="${r.w+36}" height="${r.h+36}" rx="62" fill="#141821" stroke="#2a303c" stroke-width="2" mask="url(#m)"/>
+    <rect x="${r.x-1}" y="${r.y-1}" width="${r.w+2}" height="${r.h+2}" rx="47" fill="none" stroke="#000" stroke-width="3"/>
+  </svg>`;
+} else {
+  const callouts = cfg.callouts.map((c, i) =>
+    `<div class="co ${c.warn ? 'warn' : ''} rise" style="animation-delay:${(c.at * dur).toFixed(2)}s"><i></i><div>${c.text}${c.sub ? `<small>${c.sub}</small>` : ''}</div></div>`).join('');
+  st.innerHTML = `<div class="grid"></div><div class="glow"></div>
+    <div class="glowp" style="left:${r.x + r.w/2 - 450}px;top:${r.y + r.h/2 - 550}px"></div>
+    <div class="phone" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"></div>
+    <div class="left">
+      <div class="eyebrow rise">${cfg.eyebrow}</div>
+      <div class="h2 rise" style="animation-delay:.15s">${cfg.title}</div>
+      <div class="callouts">${callouts}</div>
+    </div>`;
+}
+</script>
+</body></html>

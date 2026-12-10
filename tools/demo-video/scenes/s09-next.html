@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.head { position: absolute; left: 160px; top: 110px; right: 160px; display: flex; justify-content: space-between; align-items: flex-end; }
+.badge { font: 600 24px/1 var(--mono); color: var(--accent); border: 1px solid rgba(45,212,191,.4); background: rgba(45,212,191,.08);
+  padding: 14px 20px; border-radius: 12px; }
+.grid4 { position: absolute; left: 160px; right: 160px; top: 330px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+.m { padding: 30px 30px 32px; height: 300px; display: flex; flex-direction: column; gap: 16px; }
+.m svg { width: 50px; height: 50px; stroke: var(--accent); }
+.m b { font: 700 30px/1.15 var(--sans); letter-spacing: -.01em; }
+.m span { font: 400 21px/1.4 var(--sans); color: var(--muted); }
+.m .plat { margin-top: auto; font: 600 16px/1 var(--mono); color: #7dd3fc; letter-spacing: .06em; }
+</style></head><body>
+<div class="stage">
+  <div class="grid"></div><div class="glow"></div><div class="glow b"></div>
+  <div class="head">
+    <div><div class="eyebrow rise">Coming next</div><div class="h2 rise" style="margin-top:20px;animation-delay:.15s">Version 0.2.0 <span class="grad-text">goes further.</span></div></div>
+    <div class="badge fade" style="animation-delay:.5s">in development</div>
+  </div>
+  <div class="grid4" id="g">
+    <div class="card m"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3.5"/></svg><b>Runtime hook detection</b><span>Frida, Xposed / LSPosed and Substrate in the process</span><div class="plat">ANDROID · IOS</div></div>
+    <div class="card m"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><b>App integrity</b><span>Play Integrity and App Attest tokens for your server</span><div class="plat">ANDROID · IOS</div></div>
+    <div class="card m"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9Z"/></svg><b>Developer options</b><span>Developer mode, USB and wireless debugging</span><div class="plat">ANDROID</div></div>
+    <div class="card m"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="13" height="13" rx="2"/><rect x="8" y="8" width="13" height="13" rx="2"/></svg><b>Overlay protection</b><span>Block taps through other apps' windows</span><div class="plat">ANDROID</div></div>
+    <div class="card m"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><b>Sensitive clipboard</b><span>Copies marked sensitive, cleared after a delay</span><div class="plat">ANDROID · IOS</div></div>
+    <div class="card m"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><b>Secure storage</b><span>Android Keystore and the iOS Keychain</span><div class="plat">ANDROID · IOS</div></div>
+    <div class="card m"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1 0 3.4-.6 5.3M14 13.1c0 2.4 0 6.3-1 8.9M17.3 21c.1-.6.4-2 .5-3M2 12a10 10 0 0 1 18-6M2 16h.01M21.8 16c.2-2 .1-5.4 0-6M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .3-2M8.7 22c.2-.7.4-1.3.6-2M9 6.8A6 6 0 0 1 18 12v2"/></svg><b>Biometrics</b><span>BiometricPrompt and Face ID / Touch ID</span><div class="plat">ANDROID · IOS</div></div>
+    <div class="card m"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><b>Security events</b><span>One stream of every check, protection and screen event</span><div class="plat">ANDROID · IOS</div></div>
+  </div>
+</div>
+<script>
+// Stagger the cards across the first 70% of the scene, roughly in step with the narration.
+const dur = parseFloat(new URLSearchParams(location.search).get('dur') || '12');
+[...document.querySelectorAll('#g .m')].forEach((el, i) => {
+  el.classList.add('pop');
+  el.style.animationDelay = (0.9 + i * (dur * 0.62 / 8)) + 's';
+});
+</script>
+</body></html>

@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 80px; }
+.q { text-align: center; }
+.row { display: flex; gap: 36px; }
+.threat { width: 330px; height: 300px; padding: 40px 34px; display: flex; flex-direction: column; justify-content: space-between; }
+.threat svg { width: 72px; height: 72px; stroke: var(--bad); }
+.threat .name { font: 700 34px/1.15 var(--sans); letter-spacing: -.01em; }
+.threat .tag { font: 600 18px/1 var(--mono); color: var(--bad); letter-spacing: .1em; }
+.t1 { animation-delay: calc(var(--dur) * .26) !important; }
+.t2 { animation-delay: calc(var(--dur) * .40) !important; }
+.t3 { animation-delay: calc(var(--dur) * .54) !important; }
+.t4 { animation-delay: calc(var(--dur) * .74) !important; }
+</style></head><body>
+<div class="stage">
+  <div class="grid"></div><div class="glow"></div><div class="glow b"></div>
+  <div class="wrap">
+    <div class="q rise">
+      <div class="eyebrow" style="margin-bottom:28px">Flutter app security</div>
+      <div class="h1">Where is your app <span class="grad-text">really</span> running?</div>
+    </div>
+    <div class="row">
+      <div class="card threat pop t1">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 6h4M9.5 12.5l5 0M12 10v5"/></svg>
+        <div><div class="tag">ROOT · JAILBREAK</div><div class="name" style="margin-top:12px">A rooted phone</div></div>
+      </div>
+      <div class="card threat pop t2">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <div><div class="tag">EMULATOR</div><div class="name" style="margin-top:12px">An emulator</div></div>
+      </div>
+      <div class="card threat pop t3">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2M5 7l3 2M19 13h-3M5 13h3M19 19l-3-2M5 19l3-2M12 20v-8M9 3l1.5 3M15 3l-1.5 3"/></svg>
+        <div><div class="tag">DEBUGGER</div><div class="name" style="margin-top:12px">A debugger attached</div></div>
+      </div>
+      <div class="card threat pop t4">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div><div class="tag">MOCK LOCATION</div><div class="name" style="margin-top:12px">A spoofed GPS</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>
