@@ -1,0 +1,63 @@
+---
+title: Runtime hook detection
+description: Detect Frida, Xposed and Substrate hooking your Flutter app, with device_shield on Android and iOS.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Instrumentation frameworks hook functions inside a running app. They're how
+an attacker makes `checkRoot()` return `clear`, skips a PIN screen, or reads
+traffic before it's encrypted. This check looks for the common ones.
+
+```dart
+final result = await DeviceShield.checkHooking();
+// Also in DeviceShield.check(), as report.hooking.
+```
+
+<Aside type="caution" title="Run it at sensitive moments">
+  Frida can attach at any time, not just at start-up. Run the check right
+  before login, payment or showing secrets, not once when the app opens.
+</Aside>
+
+## Android signals
+
+| Signal | Check | Strength |
+|---|---|---|
+| `frida_in_memory` | `/proc/self/maps` contains `frida-agent`, `frida-gadget`, `libfrida` or `gum-js` | Strong |
+| `frida_threads` | A thread is named `frida-gadget`, `gum-js-loop` or `pool-frida` | Strong |
+| `xposed_in_process` | `XposedBridge` can be loaded, or the main thread's stack contains Xposed or LSPosed classes | Strong |
+| `hook_library_in_memory` | `/proc/self/maps` contains `XposedBridge.jar`, `liblspd`, `libsubstrate` or `libriru` | Strong |
+| `glib_threads` | A thread is named `gmain` or `gdbus` | Weak |
+
+`gmain` and `gdbus` are GLib's thread names. Frida starts them, but so can any
+library built on GLib, so they're reported and never decide the result.
+
+The check reads only this app's own process, runs on a background thread, and
+needs no permission.
+
+## iOS signals
+
+| Signal | Check | Strength |
+|---|---|---|
+| `frida_in_memory` | A loaded image's path contains `FridaGadget`, `frida-gadget`, `frida-agent` or `libfrida` | Strong |
+| `hook_library_in_memory` | A loaded image's path contains `MobileSubstrate`, `libsubstrate`, `SubstrateLoader`, `SubstrateInserter`, `libhooker`, `libsubstitute`, `ellekit` or `libcycript` | Strong |
+| `dyld_env_var` | `DYLD_INSERT_LIBRARIES` is set | Strong |
+
+The scan reads the loaded-image list (`_dyld_image_count`) off the main
+thread.
+
+## Limitations
+
+This is string matching, and it's an arms race:
+
+- A Frida build with its strings and thread names renamed isn't detected.
+- Hidden LSPosed setups and Zygisk-based hiding modules can keep the Xposed
+  signals from firing.
+- The check itself can be hooked to always return `clear`.
+
+Treat a detection as a strong reason to stop, and a `clear` result as only
+weak evidence. If your server needs to trust the device, use app integrity
+attestation as well.
+
+Frida's default port (27042) isn't probed. A connection test would need the
+`INTERNET` permission and is easy to evade by changing the port.

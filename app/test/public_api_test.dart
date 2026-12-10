@@ -23,6 +23,7 @@ void main() {
       emulator: clear,
       debugger: clear,
       mockLocation: MockLocationResult(status: CheckStatus.clear),
+      hooking: clear,
     );
 
     expect(types, hasLength(7));
@@ -38,10 +39,11 @@ void main() {
       DeviceShield.checkEmulator,
       DeviceShield.checkDebugger,
       DeviceShield.checkMockLocation,
+      DeviceShield.checkHooking,
       DeviceShield.isScreenRecorded,
       DeviceShield.setScreenshotProtection,
       DeviceShield.setAppSwitcherProtection,
     ];
-    expect(entryPoints, hasLength(9));
+    expect(entryPoints, hasLength(10));
   });
 }

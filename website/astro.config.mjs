@@ -51,6 +51,7 @@ export default defineConfig({
             { label: 'Emulator & simulator', slug: 'detection/emulator' },
             { label: 'Debugger', slug: 'detection/debugger' },
             { label: 'Mock location', slug: 'detection/mock-location' },
+            { label: 'Runtime hooks', slug: 'detection/hooking' },
             { label: 'Screenshots', slug: 'detection/screenshot' },
             { label: 'Screen recording', slug: 'detection/screen-recording' },
           ],

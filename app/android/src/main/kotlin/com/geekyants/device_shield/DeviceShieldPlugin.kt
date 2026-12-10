@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import com.geekyants.device_shield.detection.DebuggerDetector
 import com.geekyants.device_shield.detection.EmulatorDetector
+import com.geekyants.device_shield.detection.HookDetector
 import com.geekyants.device_shield.detection.MockLocationDetector
 import com.geekyants.device_shield.detection.RootDetector
 import com.geekyants.device_shield.detection.ScreenRecordingDetector
@@ -114,6 +115,8 @@ class DeviceShieldPlugin internal constructor(
             "checkDebugger" -> respondInBackground(result) { DebuggerDetector.check(applicationContext) }
 
             "checkRoot" -> respondInBackground(result) { RootDetector.check(applicationContext) }
+
+            "checkHooking" -> respondInBackground(result) { HookDetector.check() }
 
             // "Jailbreak" is not an Android concept — an honest
             // not-applicable answer, never a false "not jailbroken"

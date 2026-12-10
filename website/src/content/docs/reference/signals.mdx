@@ -27,6 +27,11 @@ and a test fails if native code emits a signal missing from it.
 | debugger | `debugger_connected` | Strong |
 | debugger | `waiting_for_debugger` | Strong |
 | debugger | `debuggable_flag` | Weak |
+| hooking | `frida_in_memory` | Strong |
+| hooking | `frida_threads` | Strong |
+| hooking | `xposed_in_process` | Strong |
+| hooking | `hook_library_in_memory` | Strong |
+| hooking | `glib_threads` | Weak |
 | mock location | `mock_provider_flag` | Strong |
 | mock location | `mock_app_selected_for_this_app` | Strong |
 | mock location | `impossible_velocity` | Medium |
@@ -42,6 +47,9 @@ and a test fails if native code emits a signal missing from it.
 | jailbreak | `writable_outside_sandbox` | Strong |
 | jailbreak | `process_spawn_check` | Strong |
 | jailbreak | `dyld_env_var` | Strong |
+| hooking | `frida_in_memory` | Strong |
+| hooking | `hook_library_in_memory` | Strong |
+| hooking | `dyld_env_var` | Strong |
 | emulator | `simulator_target` | Strong |
 | debugger | `ptrace_flag` | Strong |
 | mock location | `known_spoofing_tweak_artifact` | Strong |

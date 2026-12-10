@@ -36,6 +36,7 @@ abstract final class DeviceShield {
       checkEmulator(),
       checkDebugger(),
       checkMockLocation(),
+      checkHooking(),
     ]);
     return SecurityReport(
       root: results[0],
@@ -43,6 +44,7 @@ abstract final class DeviceShield {
       emulator: results[2],
       debugger: results[3],
       mockLocation: results[4] as MockLocationResult,
+      hooking: results[5],
     );
   }
 
@@ -62,6 +64,15 @@ abstract final class DeviceShield {
   /// Checks for an attached debugger.
   static Future<CheckResult> checkDebugger() =>
       _check(CheckType.debugger, 'checkDebugger');
+
+  /// Checks for an instrumentation framework hooking the app: Frida,
+  /// Xposed / LSPosed, or Substrate and its successors.
+  ///
+  /// Frida can attach at any time, so run this at sensitive moments such as
+  /// login or payment, not only at start-up. A renamed or hidden framework
+  /// can evade it.
+  static Future<CheckResult> checkHooking() =>
+      _check(CheckType.hooking, 'checkHooking');
 
   /// Checks for a mocked location. Location-based signals only work if your
   /// app already holds location permission; the SDK never requests it.
