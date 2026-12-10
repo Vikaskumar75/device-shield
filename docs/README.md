@@ -27,6 +27,8 @@ stay in [`app/`](../app/) because pub.dev requires them there.
   questions for the first pub.dev release.
 - [`plans/hook-detection-0.2.0.md`](plans/hook-detection-0.2.0.md): runtime
   hook detection (Frida, Xposed, Substrate), the next module.
+- [`features/SSL_PINNING.md`](features/SSL_PINNING.md): design discussion
+  for SSL pinning in 0.2.0, with open questions for the owner.
 
 ## Out of date
 
