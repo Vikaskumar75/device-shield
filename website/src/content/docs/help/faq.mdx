@@ -26,10 +26,14 @@ On Android it adds one install-time permission (`DETECT_SCREEN_CAPTURE`) and
 package-visibility entries. Neither shows a prompt. Location permission is
 optional, requested by your app, and only used for mock-location detection.
 
-### Why is iOS screenshot protection not supported?
+### Does screenshot protection work on iOS?
 
-Apple provides no API to block screenshots. Techniques that work around this
-rely on undocumented UIKit behaviour, which is fragile and failed in testing.
+It's experimental. Apple provides no API to block screenshots, so the SDK
+relies on undocumented UIKit behaviour that a future iOS release could change.
+It installs cleanly on the Simulator, but blocking hasn't been verified on a
+physical iPhone yet. Pair it with
+[screenshot detection](../../detection/screenshot/) rather than relying on it
+alone. See [Screenshot protection](../../protection/screenshot/#ios).
 
 ### Does it work on web or desktop?
 
@@ -37,10 +41,12 @@ No. Android and iOS only.
 
 ### Is it on pub.dev?
 
-Not yet. See [Installation](../../installation/).
+Yes. Version 0.1.0 is published as
+[`device_shield`](https://pub.dev/packages/device_shield). See
+[Installation](../../installation/).
 
 ### How is this different from other root/jailbreak packages?
 
 It reports **which signals fired**, not just a boolean. It says when a check
-doesn't apply (`applicable: false`) or failed (`status: failed`), and its
+doesn't apply (`CheckStatus.notApplicable`) or failed (`CheckStatus.failed`), and its
 documentation states what has and hasn't been verified.
