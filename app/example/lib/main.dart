@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:device_shield/device_shield.dart';
 import 'package:flutter/material.dart';
@@ -149,6 +150,24 @@ class _HomePageState extends State<HomePage> {
     _log('Biometrics (${availability.name}): ${result.name}');
   }
 
+  // Pass your own with --dart-define=CLOUD_PROJECT_NUMBER=<number>.
+  static const _cloudProjectNumber = int.fromEnvironment(
+    'CLOUD_PROJECT_NUMBER',
+    defaultValue: 1,
+  );
+
+  Future<void> _requestIntegrity() async {
+    // A real app hashes the request it is about to send to its server.
+    const requestHash = 'example-request-hash';
+    final result = Platform.isIOS
+        ? await DeviceShield.appAttest.generateKey()
+        : await DeviceShield.requestPlayIntegrityToken(
+            requestHash: requestHash,
+            cloudProjectNumber: _cloudProjectNumber,
+          );
+    _log('Integrity: $result');
+  }
+
   void _log(String message) {
     if (!mounted) return;
     final time = TimeOfDay.now().format(context);
@@ -234,6 +253,18 @@ class _HomePageState extends State<HomePage> {
               leading: const Icon(Icons.fingerprint),
               title: const Text('Authenticate with biometrics'),
               onTap: _authenticate,
+            ),
+            const SizedBox(height: 24),
+            const _SectionHeader(title: 'App integrity'),
+            ListTile(
+              leading: const Icon(Icons.verified_user),
+              title: Text(
+                Platform.isIOS
+                    ? 'Generate an App Attest key'
+                    : 'Request a Play Integrity token',
+              ),
+              subtitle: const Text('Your server must verify the result'),
+              onTap: _requestIntegrity,
             ),
             const SizedBox(height: 24),
             const _SectionHeader(title: 'Events'),

@@ -20,8 +20,9 @@ description: What device_shield supports on each platform, and what has actually
 | App-switcher protection | ✓ (shares `FLAG_SECURE`) | ✓ |
 | Overlay (tapjacking) protection and detection | ✓ | Not applicable |
 | Sensitive copy (`copySensitive`) | ✓ (preview hidden on 13+) | ✓ |
-| Secure storage | ✓ API 23+ (Keystore) | ✓ (Keychain) |
+| Secure storage | ✓ (Keystore) | ✓ (Keychain) |
 | Biometric authentication | API 28+ | ✓ |
+| App integrity | Play Integrity | App Attest (devices only) |
 
 ## Verification status
 
@@ -38,6 +39,7 @@ What has actually been observed running, as of 0.1.0:
 | App-switcher protection | ✓ (same flag) | ✓ |
 | No crash on attach (Android 14+ permission) | ✓ | — |
 | Biometric authentication | ✓ success, cancel, app sent to background | ✓ success, cancel, missing Face ID usage text |
+| App integrity | Reaches Play: a made-up project number returns `invalidRequest` (-16). No real token yet | `unsupported` on the Simulator, as expected |
 
 **Not yet verified anywhere:** physical Android devices, physical iPhones, a
 rooted or jailbroken device, a device using a fake-GPS app, and iOS versions
@@ -48,5 +50,5 @@ before 26.5.
 | | Minimum | Tested |
 |---|---|---|
 | Flutter | 3.44.8 | 3.44.8 |
-| Android | API 21 | API 37 (emulator) |
+| Android | API 23 | API 37 (emulator) |
 | iOS | 15.0 | 26.5 (Simulator) |

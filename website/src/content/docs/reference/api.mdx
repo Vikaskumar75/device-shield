@@ -65,6 +65,19 @@ many places as you like.
 | `biometricAvailability()` | `Future<BiometricAvailability>` | Whether a prompt can succeed now |
 | `authenticateWithBiometrics({title, reason, cancelLabel})` | `Future<BiometricResult>` | Waits for the user. Throws `ArgumentError` for empty text. See [Biometric authentication](../../protection/biometrics/) |
 
+### App integrity
+
+| Member | Returns | Notes |
+|---|---|---|
+| `requestPlayIntegrityToken({requestHash, cloudProjectNumber})` | `Future<IntegrityResult>` | Android. Your server must verify the token |
+| `appAttest.isSupported()` | `Future<bool>` | iOS devices; `false` elsewhere |
+| `appAttest.generateKey()` | `Future<IntegrityResult>` | The key id |
+| `appAttest.attestKey(keyId, clientDataHash)` | `Future<IntegrityResult>` | Base64 attestation |
+| `appAttest.generateAssertion(keyId, clientDataHash)` | `Future<IntegrityResult>` | Base64 assertion |
+
+See [App integrity](../../protection/app-integrity/). These calls allow 60
+seconds instead of 5, and throw `ArgumentError` for invalid arguments.
+
 ## `CheckResult`
 
 | Member | Type | Meaning |

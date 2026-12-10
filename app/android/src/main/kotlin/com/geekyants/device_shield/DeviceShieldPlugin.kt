@@ -15,6 +15,7 @@ import com.geekyants.device_shield.detection.ObscuredTouchDetector
 import com.geekyants.device_shield.detection.RootDetector
 import com.geekyants.device_shield.detection.ScreenRecordingDetector
 import com.geekyants.device_shield.detection.ScreenshotDetector
+import com.geekyants.device_shield.integrity.PlayIntegrity
 import com.geekyants.device_shield.protection.OverlayProtection
 import com.geekyants.device_shield.protection.ScreenCaptureProtection
 import com.geekyants.device_shield.protection.SensitiveClipboard
@@ -99,6 +100,9 @@ class DeviceShieldPlugin internal constructor(
 
     private val biometrics = BiometricAuth()
 
+    // Created on first use, so apps that never call it don't bind to Play.
+    private val playIntegrity by lazy { PlayIntegrity(applicationContext) }
+
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
         applicationContext = flutterPluginBinding.applicationContext
 
@@ -131,6 +135,7 @@ class DeviceShieldPlugin internal constructor(
             "checkDeveloperOptions" -> respondInBackground(result) {
                 DeveloperOptionsDetector.check(applicationContext)
             }
+
             "checkHooking" -> respondInBackground(result) { HookDetector.check() }
 
             // "Jailbreak" is not an Android concept — an honest
@@ -150,6 +155,13 @@ class DeviceShieldPlugin internal constructor(
             // checkRoot/checkJailbreak's platform-exclusive concepts.
             "checkMockLocation" -> respondInBackground(result) { MockLocationDetector.check(applicationContext) }
 
+            else -> handleFeature(call, result)
+        }
+    }
+
+    // Protection, storage, authentication and integrity calls.
+    private fun handleFeature(call: MethodCall, result: Result) {
+        when (call.method) {
             "setScreenshotProtection" -> setProtection(call, result) { screenshotProtection = it }
 
             "isScreenCaptureActive" -> result.success(ScreenRecordingDetector.check())
@@ -166,19 +178,21 @@ class DeviceShieldPlugin internal constructor(
             "setAppSwitcherProtection" -> setProtection(call, result) { appSwitcherProtection = it }
 
             "setOverlayProtection" -> setOverlayProtection(call, result)
-            in SECURE_STORAGE_METHODS -> respondInBackground(result) { handleSecureStorage(call) }
+
+            in SECURE_STORAGE_METHODS -> respondInBackground(result) { secureStorage.handle(call) }
+
             "biometricAvailability" -> result.success(
                 mapOf("status" to BiometricAuth.availability(applicationContext))
             )
 
             "authenticateWithBiometrics" -> authenticateWithBiometrics(call, result)
 
-            else -> {
-                // Bridge transport is registered; most detector/security
-                // method handlers don't exist yet — that is out of scope
-                // until each one's own milestone lands.
-                result.notImplemented()
-            }
+            "requestPlayIntegrityToken" -> playIntegrity.requestToken(
+                cloudProjectNumber = call.argument<Number>("cloudProjectNumber")?.toLong() ?: 0L,
+                requestHash = call.argument<String>("requestHash").orEmpty()
+            ) { result.success(it) }
+
+            else -> result.notImplemented()
         }
     }
 
@@ -200,16 +214,6 @@ class DeviceShieldPlugin internal constructor(
             } catch (error: Exception) {
                 mainThread.execute { result.error("CHECK_FAILED", error.message, null) }
             }
-        }
-    }
-
-    private fun handleSecureStorage(call: MethodCall): Map<String, Any?> {
-        val key = call.argument<String>("key") ?: ""
-        return when (call.method) {
-            "secureStorageRead" -> secureStorage.read(key)
-            "secureStorageWrite" -> secureStorage.write(key, call.argument<String>("value") ?: "")
-            "secureStorageDelete" -> secureStorage.delete(key)
-            else -> secureStorage.deleteAll()
         }
     }
 
@@ -385,5 +389,15 @@ class DeviceShieldPlugin internal constructor(
             val handler = Handler(Looper.getMainLooper())
             Executor { command -> handler.post(command) }
         }
+    }
+}
+
+private fun SecureStorage.handle(call: MethodCall): Map<String, Any?> {
+    val key = call.argument<String>("key") ?: ""
+    return when (call.method) {
+        "secureStorageRead" -> read(key)
+        "secureStorageWrite" -> write(key, call.argument<String>("value") ?: "")
+        "secureStorageDelete" -> delete(key)
+        else -> deleteAll()
     }
 }

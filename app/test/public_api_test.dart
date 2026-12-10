@@ -20,6 +20,11 @@ void main() {
       const SecureStorageException(SecureStorageError.failed),
       BiometricAvailability.available,
       BiometricResult.success,
+      IntegrityError.failed,
+      const IntegritySuccess('token'),
+      const IntegrityFailure(IntegrityError.failed),
+      DeviceShield.appAttest,
+      AppAttest.clientDataHashLength,
     ];
     const clear = CheckResult(type: CheckType.root, status: CheckStatus.clear);
     const report = SecurityReport(
@@ -31,7 +36,7 @@ void main() {
       hooking: clear,
     );
 
-    expect(types, hasLength(0));
+    expect(types, hasLength(17));
     expect(report.anyDetected, isFalse);
   });
 
@@ -54,7 +59,12 @@ void main() {
       DeviceShield.copySensitive,
       DeviceShield.biometricAvailability,
       DeviceShield.authenticateWithBiometrics,
+      DeviceShield.requestPlayIntegrityToken,
+      DeviceShield.appAttest.isSupported,
+      DeviceShield.appAttest.generateKey,
+      DeviceShield.appAttest.attestKey,
+      DeviceShield.appAttest.generateAssertion,
     ];
-    expect(entryPoints, hasLength(0));
+    expect(entryPoints, hasLength(21));
   });
 }

@@ -191,7 +191,7 @@ Not yet observed: the `unreadable` path after the Keystore key is lost,
 Android 6–8 devices, the iOS `locked` state (needs a passcode-locked device
 after restart), and whether values survive an app update.
 
-## 4. Biometric authentication
+## 10. Biometric authentication
 
 Observed 2026-12-10 with the example app's "Authenticate with biometrics"
 button and the device test.
@@ -221,3 +221,27 @@ Still needed on hardware:
 2. **Android 9 phone.** **Pass:** availability reads `available` with a
    fingerprint enrolled, and the prompt returns `success`.
 3. **Lockout on a phone.** **Pass:** `lockedOut` after the attempt limit.
+
+## 11. App integrity
+
+Observed 2026-12-10 through the device test:
+
+| Case | Result |
+|---|---|
+| Android 17 emulator (Google Play image), made-up cloud project number | `IntegrityFailure(invalidRequest, -16)`: Play was reached and rejected the project |
+| Android 17 emulator, App Attest calls | `isSupported()` is `false`; `generateKey()` returns `unsupported` |
+| iOS 26.5 Simulator | `isSupported()` is `false`; `generateKey()` returns `unsupported` |
+
+`AppAttestTests.swift` (error-code mapping) is linted but not run, like
+the other Swift tests: `swift test` can't resolve UIKit and Flutter.
+
+Not yet observed, and needed before release:
+
+1. **A real Play Integrity token.** Link a Cloud project in the Play Console,
+   install the example through internal app sharing, and run it with
+   `--dart-define=CLOUD_PROJECT_NUMBER=<number>`. **Pass:** the event log
+   shows `IntegritySuccess`, and Google's `decodeIntegrityToken` accepts the
+   token with the same request hash.
+2. **App Attest on an iPhone** with the App Attest capability. **Pass:**
+   `generateKey`, `attestKey` and `generateAssertion` return values, and a
+   server verifies the attestation.

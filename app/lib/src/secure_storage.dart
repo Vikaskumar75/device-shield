@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 
 /// Why a [SecureStorage] call failed.
 enum SecureStorageError {
-  /// The platform can't store securely here (Android 5.x).
+  /// The platform has no secure storage here, such as a platform the
+  /// plugin doesn't support.
   unsupported,
 
   /// A stored value exists but can't be decrypted, for example after the

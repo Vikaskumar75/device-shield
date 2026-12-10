@@ -97,6 +97,14 @@ public class DeviceShieldPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
       // is a real concept on iOS and Android alike, unlike checkRoot's
       // platform-exclusive concept.
       result(MockLocationDetector.check())
+    default:
+      handleFeature(call, result: result)
+    }
+  }
+
+  // Protection, storage, authentication and integrity calls.
+  private func handleFeature(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
     case "setScreenshotProtection":
       // Relies on undocumented UIKit behaviour; see ScreenCaptureProtection.
       // `applied` means the technique was installed, not that a capture was
@@ -138,10 +146,16 @@ public class DeviceShieldPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
       result(["status": BiometricAuth.availability()])
     case "authenticateWithBiometrics":
       authenticateWithBiometrics(call.arguments as? [String: Any] ?? [:], result: result)
+    case "requestPlayIntegrityToken":
+      // Play Integrity is Android only; iOS uses App Attest.
+      result(["error": "unsupported", "code": "platform"])
+    case "appAttestIsSupported":
+      result(["value": AppAttest.isSupported])
+    case "appAttestGenerateKey":
+      AppAttest.generateKey(completion: result)
+    case "appAttestAttestKey", "appAttestGenerateAssertion":
+      handleAppAttest(call, result: result)
     default:
-      // Bridge transport is registered; most detector/security method
-      // handlers don't exist yet — that is out of scope until each one's
-      // own milestone lands.
       result(FlutterMethodNotImplemented)
     }
   }
@@ -180,6 +194,21 @@ public class DeviceShieldPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
       // Captured strongly so the reply is always sent.
       self.isAuthenticating = false
       result(["status": status])
+    }
+  }
+
+  private func handleAppAttest(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    let arguments = call.arguments as? [String: Any] ?? [:]
+    guard let keyId = arguments["keyId"] as? String,
+      let hash = arguments["clientDataHash"] as? FlutterStandardTypedData
+    else {
+      result(["error": "invalidRequest", "code": "arguments"])
+      return
+    }
+    if call.method == "appAttestAttestKey" {
+      AppAttest.attestKey(keyId, clientDataHash: hash.data, completion: result)
+    } else {
+      AppAttest.generateAssertion(keyId, clientDataHash: hash.data, completion: result)
     }
   }
 

@@ -66,6 +66,7 @@ export default defineConfig({
             { label: 'Clipboard', slug: 'protection/clipboard' },
             { label: 'Secure storage', slug: 'protection/secure-storage' },
             { label: 'Biometric authentication', slug: 'protection/biometrics' },
+            { label: 'App integrity', slug: 'protection/app-integrity' },
           ],
         },
         {

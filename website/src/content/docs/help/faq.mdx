@@ -18,8 +18,11 @@ response, such as extra verification, is usually better than a hard block.
 
 ### Does it send any data anywhere?
 
-No. It makes no network requests, and it stores only what your app writes
-with `secureStorage`, on the device.
+No. It makes no network requests of its own, and it stores only what your
+app writes with `secureStorage`, on the device. The app integrity calls are
+the exception you opt into: Google Play services or Apple's DeviceCheck
+contacts Google or Apple to produce the token, which you then send to your
+own server.
 
 ### Does it need any permissions?
 

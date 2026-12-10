@@ -19,6 +19,7 @@ enum CheckType {
 
   /// Developer options or debugging turned on in Android settings.
   developerOptions,
+
   /// An instrumentation framework (Frida, Xposed, Substrate) hooking the app.
   hooking,
 }
