@@ -90,6 +90,7 @@ export default defineConfig({
         {
           label: 'Help',
           items: [
+            { label: 'Common pitfalls', slug: 'help/common-pitfalls' },
             { label: 'Troubleshooting', slug: 'help/troubleshooting' },
             { label: 'FAQ', slug: 'help/faq' },
             {

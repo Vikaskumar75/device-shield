@@ -1,0 +1,232 @@
+---
+title: Common pitfalls
+description: Integration mistakes that cause false positives, silent gaps or lockouts with device_shield, and how to avoid each one.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Each entry says what you might do, what happens as a result, and what to do
+instead. For a symptom you're already seeing, start with
+[Troubleshooting](../troubleshooting/).
+
+## Acting on results
+
+### Blocking every device where a check is detected
+
+**What happens:** you turn away legitimate users. Custom ROMs, engineering
+builds and phones used by developers fire root signals without being
+compromised, and a stricter rule that also counts weak signals makes this
+much worse.
+
+**Instead:** log results in production first, look at which `signals` fire on
+real users, and prefer a softer response, such as extra verification, over a
+hard block. See [Security model](../../concepts/security-model/#false-positives).
+
+### Treating `failed` as clean
+
+**What happens:** a check that timed out or errored is read as "nothing
+found", which is exactly what someone hiding a modified device wants.
+
+**Instead:** check `report.anyFailed` and treat a failed check as unknown.
+Retry, or fall back to your stricter behaviour.
+
+### Trusting the result on the server
+
+**What happens:** anyone who controls the device can make every check come
+back clean, or send your backend a forged result.
+
+**Instead:** use results as one risk input, never as authorisation. Pair them
+with [Play Integrity](https://developer.android.com/google/play/integrity) or
+[App Attest](https://developer.apple.com/documentation/devicecheck) when the
+server must trust the client. See
+[Send results to your backend](../../guides/report-to-backend/).
+
+### Running checks on every rebuild
+
+**What happens:** your UI stutters. Root detection starts short-lived
+processes and looks up installed packages, which takes far longer than a
+frame.
+
+**Instead:** run checks once when a sensitive screen opens, or at app start,
+and keep the result. See the [example in the guide](../../guides/protect-sensitive-screens/#example).
+
+## Testing your integration
+
+### Testing on an emulator or the Simulator only
+
+**What happens:** `emulator` is always `detected`, and on the Simulator
+`jailbreak` is always `notApplicable`. Your "clean device" path never runs, so
+bugs in it ship unnoticed.
+
+**Instead:** test on a physical device before release, and use a release
+build launched from the home screen.
+
+### Testing with a debugger attached
+
+**What happens:** running from Xcode, or attaching Android Studio's debugger,
+makes the debugger check come back `detected`. That's the check working, but
+it can look like a false positive. Debug builds alone are only a weak signal
+(`debuggable_flag`) on Android, so they stay `clear`.
+
+**Instead:** check your "no debugger" path with a release build started
+without a debugger.
+
+### Expecting jailbreak results on the Simulator
+
+**What happens:** nothing to test. The Simulator can't be jailbroken, and its
+file system shows parts of the host Mac, so the check returns
+`notApplicable` there on purpose.
+
+**Instead:** test jailbreak handling on a physical iPhone.
+
+## Mock location
+
+### Not requesting location permission
+
+**What happens:** only the non-location signals can run, such as an
+installed fake-GPS app. A mocked location itself is never detected, and
+nothing tells you unless you look.
+
+**Instead:** request location permission in your app and check
+`result.locationPermissionGranted`. See
+[Android setup](../../platforms/android/#location-permission-for-mock-location)
+and [iOS setup](../../platforms/ios/#location-for-mock-location).
+
+### Relying on mock-location detection on iOS
+
+**What happens:** the location signals rarely fire on iOS today, so a spoofed
+location usually comes back `clear`.
+
+**Instead:** treat iOS mock-location results as limited, as described on
+[Mock location](../../detection/mock-location/#ios-signals).
+
+## Screen protection and capture events
+
+### Turning protection on before your UI is showing
+
+**What happens:** `setScreenshotProtection` and `setAppSwitcherProtection`
+return `ProtectionResult.failed`, because there's no window yet.
+
+**Instead:** call them once a screen is on display, for example in a
+screen's `initState`, and check the result.
+
+### Forgetting to turn protection off
+
+**What happens:** protection applies to the whole window, not one widget.
+Left on, it blocks screenshots everywhere in your app, which users notice and
+report as a bug.
+
+**Instead:** turn it off in the screen's `dispose`.
+
+### Turning off one protection and expecting screenshots to work on Android
+
+**What happens:** screenshot and app-switcher protection share one Android
+flag (`FLAG_SECURE`). Screenshots stay blocked while either is on.
+
+**Instead:** turn both off when you leave the screen. See
+[App-switcher protection](../../protection/app-switcher/#android).
+
+### Relying on iOS screenshot blocking
+
+**What happens:** iOS has no supported API for blocking screenshots. The SDK
+uses undocumented UIKit behaviour that hasn't been verified on a physical
+iPhone and that any iOS update could change, so captures may succeed.
+
+**Instead:** treat it as best effort. Add [screenshot detection](../../detection/screenshot/)
+and [screen-recording detection](../../detection/screen-recording/), and keep
+truly sensitive data off screen where you can.
+
+### Waiting for `screenshots` on older Android versions
+
+**What happens:** the stream never fires below Android 14 (API 34), and it
+doesn't fire for screen recordings on any platform.
+
+**Instead:** don't build a feature that depends on it on Android, and use
+`screenRecordingChanges` for recording on iOS.
+
+### Waiting for the first recording event
+
+**What happens:** `screenRecordingChanges` only fires when the state changes.
+If recording started before your screen opened, you get no event.
+
+**Instead:** call `isScreenRecorded()` once when the screen opens, then
+listen for changes.
+
+## Platform configuration
+
+### Removing merged manifest entries on Android
+
+**What happens:** removing `DETECT_SCREEN_CAPTURE` or the `<queries>` entries
+with `tools:node="remove"` makes the matching signals stop working, without an
+error. Screenshot detection goes silent on Android 14+, and the "app
+installed" root and fake-GPS signals never fire.
+
+**Instead:** keep them. Neither shows a permission prompt. See
+[Android setup](../../platforms/android/#merged-into-your-manifest).
+
+### Submitting to the App Store without a note
+
+**What happens:** jailbreak detection tries to spawn a process and to write
+outside the app sandbox, both of which App Review may ask about.
+
+**Instead:** mention jailbreak detection in your review notes. See
+[iOS setup](../../platforms/ios/#app-store-review).
+
+### Building the plugin's example app in place (contributors)
+
+**What happens:** the iOS example fails to resolve packages with
+`unable to override package 'device_shield'`, because the package folder in
+the repository is named `app`. Apps that depend on the plugin aren't
+affected.
+
+**Instead:** copy `app/` to a folder named `device_shield` and build the
+example from there.
+
+## SSL pinning (coming in 0.2.0)
+
+<Aside type="note">
+  SSL pinning isn't in the current release. These pitfalls apply to
+  certificate pinning in general, and this section will grow when the module
+  ships. Pitfalls for the other 0.2.0 modules will be added the same way.
+</Aside>
+
+### Pinning a single key
+
+**What happens:** when that key changes, every installed copy of your app
+refuses to connect until users install an update. You can't fix this from
+the server.
+
+**Instead:** always pin at least two keys: the current one and a backup key
+that isn't deployed yet. Roll out in report-only mode first, and give pins
+an expiry date so old app versions stop enforcing rather than break.
+
+### Pinning a key your certificate tooling regenerates
+
+**What happens:** many setups create a new private key at every renewal.
+Certbot does this by default, and managed certificates from CDNs and
+load balancers can change keys or CAs without notice. With certificate
+lifetimes falling (200 days from March 2026, heading to 47 days by 2029),
+renewals, and broken pins, become frequent.
+
+**Instead:** pin a key you control and reuse it on renewal (Certbot's
+`--reuse-key`), or pin your CA rather than the leaf. Don't pin a
+CDN-managed certificate unless your provider commits to its key.
+
+### Assuming every request is pinned
+
+**What happens:** Flutter apps have more than one TLS stack. Pinning Dart's
+HTTP client doesn't cover WebViews, Firebase, or other native SDKs that use
+the platform's own networking, so that traffic stays unpinned.
+
+**Instead:** list which of your traffic goes through which stack. Pin native
+traffic with Android's network security config and iOS's `NSPinnedDomains`
+using the same keys.
+
+### Expecting pinning to stop someone on their own device
+
+**What happens:** on a rooted or jailbroken device, tools such as Frida can
+patch the pin check out of your app. Pinning protects users from someone
+else intercepting their traffic, not your app from its own user.
+
+**Instead:** combine pinning with root, jailbreak and hook detection, and keep
+authorisation on the server.
