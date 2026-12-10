@@ -58,6 +58,12 @@ versions may contain breaking changes.
   need `NSFaceIDUsageDescription`, and the SDK reports a missing one instead
   of letting iOS terminate the app.
 
+### Events
+- `DeviceShield.events` streams every check result, protection change,
+  biometric result, screenshot, screen-recording change and obscured tap as
+  a sealed `SecurityEvent`. The SDK keeps and sends nothing; events with no
+  listener are dropped.
+
 ### App integrity
 - `DeviceShield.requestPlayIntegrityToken()` gets a Play Integrity token
   (Standard API) for your server to verify. Adds the

@@ -7,6 +7,7 @@ import 'biometrics.dart';
 import 'integrity.dart';
 import 'results.dart';
 import 'secure_storage.dart';
+import 'security_events.dart';
 
 /// Runtime device-security checks and screen protections.
 ///
@@ -96,6 +97,12 @@ abstract final class DeviceShield {
   /// Checks for a mocked location. Location-based signals only work if your
   /// app already holds location permission; the SDK never requests it.
   static Future<MockLocationResult> checkMockLocation() async {
+    final result = await _runMockLocationCheck();
+    _eventHub.add(CheckCompleted(result));
+    return result;
+  }
+
+  static Future<MockLocationResult> _runMockLocationCheck() async {
     final Map<Object?, Object?> response;
     try {
       response = await _invokeMap('checkMockLocation');
@@ -146,6 +153,13 @@ abstract final class DeviceShield {
       .where((event) => event.callback == 'onScreenCaptureStateChanged')
       .map((event) => event.data['isCaptured'] == true);
 
+  /// Every security-relevant event in one stream: check results, protection
+  /// changes, biometric results, screenshots, screen-recording changes and
+  /// obscured taps. Use it to feed your own logging or backend; the SDK
+  /// keeps and sends nothing. Events that happen while nobody is listening
+  /// are dropped.
+  static Stream<SecurityEvent> get events => _eventHub.stream;
+
   /// Fires when a tap reaches your app through another app's window drawn on
   /// top of it, the pattern tapjacking relies on. Android only; never fires
   /// on iOS. It fires whether or not [setOverlayProtection] is on, so you can
@@ -185,11 +199,11 @@ abstract final class DeviceShield {
   /// `FLAG_SECURE`, which also hides the app in Recents. See the docs site for
   /// iOS support.
   static Future<ProtectionResult> setScreenshotProtection(bool enabled) =>
-      _protect('setScreenshotProtection', enabled);
+      _protect(Protection.screenshot, enabled);
 
   /// Hides your app's content in the app switcher / Recents screen.
   static Future<ProtectionResult> setAppSwitcherProtection(bool enabled) =>
-      _protect('setAppSwitcherProtection', enabled);
+      _protect(Protection.appSwitcher, enabled);
 
   /// Whether [authenticateWithBiometrics] can succeed right now. Use it to
   /// decide whether to offer biometric sign-in.
@@ -230,11 +244,23 @@ abstract final class DeviceShield {
         throw ArgumentError.value(value, name, 'must not be empty');
       }
     }
+    final result = await _authenticate({
+      'title': title,
+      'reason': reason,
+      'cancelLabel': cancelLabel,
+    });
+    _eventHub.add(BiometricAuthenticationCompleted(result));
+    return result;
+  }
+
+  static Future<BiometricResult> _authenticate(
+    Map<String, String> arguments,
+  ) async {
     try {
       // No timeout: the prompt waits for the user.
       final response = await _methods.invokeMethod<Object?>(
         'authenticateWithBiometrics',
-        {'title': title, 'reason': reason, 'cancelLabel': cancelLabel},
+        arguments,
       );
       final status = response is Map<Object?, Object?>
           ? response['status']
@@ -281,6 +307,12 @@ abstract final class DeviceShield {
   }
 
   static Future<CheckResult> _check(CheckType type, String method) async {
+    final result = await _runCheck(type, method);
+    _eventHub.add(CheckCompleted(result));
+    return result;
+  }
+
+  static Future<CheckResult> _runCheck(CheckType type, String method) async {
     final Map<Object?, Object?> response;
     try {
       response = await _invokeMap(method);
@@ -302,9 +334,32 @@ abstract final class DeviceShield {
   /// windows are hidden while your app is showing. Unsupported on iOS, where
   /// other apps can't draw over yours.
   static Future<ProtectionResult> setOverlayProtection(bool enabled) =>
-      _protect('setOverlayProtection', enabled);
+      _protect(Protection.overlay, enabled);
 
-  static Future<ProtectionResult> _protect(String method, bool enabled) async {
+  static Future<ProtectionResult> _protect(
+    Protection protection,
+    bool enabled,
+  ) async {
+    final result = await _applyProtection(protection, enabled);
+    _eventHub.add(
+      ProtectionChanged(
+        protection: protection,
+        enabled: enabled,
+        result: result,
+      ),
+    );
+    return result;
+  }
+
+  static Future<ProtectionResult> _applyProtection(
+    Protection protection,
+    bool enabled,
+  ) async {
+    final method = switch (protection) {
+      Protection.screenshot => 'setScreenshotProtection',
+      Protection.appSwitcher => 'setAppSwitcherProtection',
+      Protection.overlay => 'setOverlayProtection',
+    };
     try {
       final response = await _invokeMap(method, {'enabled': enabled});
       if (response['supported'] == false) return ProtectionResult.unsupported;
@@ -343,6 +398,23 @@ abstract final class DeviceShield {
       message == null ? code : '$code: $message',
     _ => '$error',
   };
+
+  static final SecurityEventHub _eventHub = SecurityEventHub(
+    () => _nativeEvents
+        .map(_securityEventOf)
+        .where((event) => event != null)
+        .cast<SecurityEvent>(),
+  );
+
+  static SecurityEvent? _securityEventOf(_NativeEvent event) =>
+      switch (event.callback) {
+        'onScreenshotTaken' => ScreenshotTaken(),
+        'onScreenCaptureStateChanged' => ScreenRecordingChanged(
+          isRecorded: event.data['isCaptured'] == true,
+        ),
+        'onObscuredTouch' => ObscuredTouchDetected(),
+        _ => null,
+      };
 
   // One shared native subscription: an EventChannel supports a single active
   // listener, so every public stream is derived from this one.

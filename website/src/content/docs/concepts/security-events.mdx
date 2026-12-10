@@ -1,0 +1,59 @@
+---
+title: Security events
+description: Listen to every device_shield check result, protection change and screen event in one typed stream, and log it your way.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+`DeviceShield.events` is one stream of everything security-relevant the SDK
+sees in your app. Each event is a `SecurityEvent` subclass:
+
+| Event | When | Carries |
+|---|---|---|
+| `CheckCompleted` | A `check…()` method finished, including each check `check()` runs | `result` (`CheckResult`, with signals) |
+| `ProtectionChanged` | Your app called `setScreenshotProtection`, `setAppSwitcherProtection` or `setOverlayProtection` | `protection`, `enabled`, `result` |
+| `BiometricAuthenticationCompleted` | A biometric prompt ended | `result` (`BiometricResult`) |
+| `ScreenshotTaken` | The user took a screenshot | — |
+| `ScreenRecordingChanged` | Recording, mirroring or an external display started or stopped | `isRecorded` |
+| `ObscuredTouchDetected` | A tap came through another app's window (Android) | — |
+
+Every event also has a `time`.
+
+```dart
+final subscription = DeviceShield.events.listen((event) {
+  switch (event) {
+    case CheckCompleted(:final result) when result.detected:
+      myLogger.warn('device_shield', {
+        'check': result.type.name,
+        'signals': [for (final s in result.signals) s.id],
+      });
+    case ObscuredTouchDetected():
+      myLogger.warn('device_shield', {'event': 'obscured_touch'});
+    default:
+      break;
+  }
+});
+```
+
+Because `SecurityEvent` is sealed, a `switch` without a `default` must
+handle every event type, so the compiler tells you when a new one appears.
+
+## What it doesn't do
+
+<Aside>
+  The SDK keeps nothing and sends nothing. Events that happen while nobody
+  is listening are dropped. If you need a record, write it to your own
+  logging or send it to your own backend, and decide there what to keep.
+</Aside>
+
+- Events never carry secrets: no secure-storage values, integrity tokens,
+  clipboard text or location coordinates. Copying to the clipboard, storage
+  calls and integrity calls don't produce events.
+- Listen early, such as in `main()` or your root widget, if you want events
+  from start-up checks.
+- Events come from code running on the device, so a tampered app can
+  suppress or fake them like any other client-side result. See the
+  [security model](../security-model/).
+
+The single-purpose streams (`screenshots`, `screenRecordingChanges`,
+`obscuredTouches`) still work and share the same native connection.

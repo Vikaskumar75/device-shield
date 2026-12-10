@@ -135,6 +135,27 @@ void main() {
     expect(result, isNotNull);
   });
 
+  testWidgets('events report checks and protection changes', (tester) async {
+    final events = <SecurityEvent>[];
+    final subscription = DeviceShield.events.listen(events.add);
+
+    await DeviceShield.checkDebugger();
+    await DeviceShield.setAppSwitcherProtection(false);
+    await tester.pump();
+    await subscription.cancel();
+
+    // ignore: avoid_print
+    print('events: $events');
+    expect(
+      events.whereType<CheckCompleted>().single.result.type,
+      CheckType.debugger,
+    );
+    expect(
+      events.whereType<ProtectionChanged>().single.protection,
+      Protection.appSwitcher,
+    );
+  });
+
   testWidgets('screen protection can be turned on and off', (tester) async {
     final on = await DeviceShield.setAppSwitcherProtection(true);
     final off = await DeviceShield.setAppSwitcherProtection(false);

@@ -52,12 +52,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _subscriptions
-      ..add(DeviceShield.screenshots.listen((_) => _log('Screenshot taken')))
-      ..add(
-        DeviceShield.obscuredTouches.listen(
-          (_) => _log('Tap through another app\'s window'),
-        ),
-      )
+      ..add(DeviceShield.events.listen(_logSecurityEvent))
       ..add(
         DeviceShield.screenRecordingChanges.listen((recording) {
           setState(() => _screenRecorded = recording);
@@ -166,6 +161,23 @@ class _HomePageState extends State<HomePage> {
             cloudProjectNumber: _cloudProjectNumber,
           );
     _log('Integrity: $result');
+  }
+
+  // Protection, biometric and recording events are logged where they're
+  // triggered, so only the rest are logged here.
+  void _logSecurityEvent(SecurityEvent event) {
+    final message = switch (event) {
+      ScreenshotTaken() => 'Screenshot taken',
+      ObscuredTouchDetected() => 'Tap through another app\'s window',
+      CheckCompleted(:final result) when result.detected =>
+        'Detected ${result.type.name}: '
+            '${result.signals.map((signal) => signal.id).join(', ')}',
+      CheckCompleted() ||
+      ScreenRecordingChanged() ||
+      ProtectionChanged() ||
+      BiometricAuthenticationCompleted() => null,
+    };
+    if (message != null) _log(message);
   }
 
   void _log(String message) {

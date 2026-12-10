@@ -25,6 +25,19 @@ void main() {
       const IntegrityFailure(IntegrityError.failed),
       DeviceShield.appAttest,
       AppAttest.clientDataHashLength,
+      Protection.overlay,
+      CheckCompleted(
+        const CheckResult(type: CheckType.root, status: CheckStatus.clear),
+      ),
+      ScreenshotTaken(),
+      ScreenRecordingChanged(isRecorded: false),
+      ObscuredTouchDetected(),
+      ProtectionChanged(
+        protection: Protection.overlay,
+        enabled: true,
+        result: ProtectionResult.applied,
+      ),
+      BiometricAuthenticationCompleted(BiometricResult.success),
     ];
     const clear = CheckResult(type: CheckType.root, status: CheckStatus.clear);
     const report = SecurityReport(
@@ -36,7 +49,7 @@ void main() {
       hooking: clear,
     );
 
-    expect(types, hasLength(17));
+    expect(types, hasLength(24));
     expect(report.anyDetected, isFalse);
   });
 
@@ -64,7 +77,8 @@ void main() {
       DeviceShield.appAttest.generateKey,
       DeviceShield.appAttest.attestKey,
       DeviceShield.appAttest.generateAssertion,
+      () => DeviceShield.events,
     ];
-    expect(entryPoints, hasLength(21));
+    expect(entryPoints, hasLength(22));
   });
 }

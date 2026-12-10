@@ -69,6 +69,7 @@
 | Sensitive copy with auto-clear | ✅ | ✅ |
 | Secure storage (Keystore / Keychain) | ✅ | ✅ |
 | Biometric authentication | ✅ API 28+ | ✅ |
+| Security event stream | ✅ | ✅ |
 | App integrity (Play Integrity / App Attest) | ✅ | ✅ |
 
 **Requirements:** Flutter 3.44.8+, Android API 23+, iOS 15.0+.

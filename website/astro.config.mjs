@@ -73,6 +73,7 @@ export default defineConfig({
           label: 'Concepts',
           items: [
             { label: 'Detection results', slug: 'concepts/detection-results' },
+            { label: 'Security events', slug: 'concepts/security-events' },
             { label: 'Security model', slug: 'concepts/security-model' },
           ],
         },

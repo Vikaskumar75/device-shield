@@ -42,6 +42,10 @@ that takes longer than 5 seconds comes back as `failed`.
 | `setOverlayProtection(bool)` | `Future<ProtectionResult>` | Android; see [Overlay protection](../../protection/overlay/) |
 | `obscuredTouches` | `Stream<void>` | Fires for a tap through another app's window. Android |
 | `copySensitive(String, {clearAfter})` | `Future<bool>` | See [Clipboard protection](../../protection/clipboard/) |
+| `events` | `Stream<SecurityEvent>` | Every check result, protection change, biometric result and screen event. See [Security events](../../concepts/security-events/) |
+
+The streams share one native connection, so you can listen to them from as
+many places as you like.
 
 ### Secure storage
 
@@ -54,9 +58,6 @@ that takes longer than 5 seconds comes back as `failed`.
 
 They throw `SecureStorageException`; see
 [Secure storage](../../protection/secure-storage/).
-
-The streams share one native connection, so you can listen to them from as
-many places as you like.
 
 ### Biometrics
 

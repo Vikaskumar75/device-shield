@@ -245,3 +245,15 @@ Not yet observed, and needed before release:
 2. **App Attest on an iPhone** with the App Attest capability. **Pass:**
    `generateKey`, `attestKey` and `generateAssertion` return values, and a
    server verifies the attestation.
+
+## 12. Security events
+
+Observed 2026-12-10 through the device test on the Android 17 emulator and
+the iOS 26.5 Simulator: `checkDebugger()` and `setAppSwitcherProtection`
+each produced one event of the matching type. Screenshot, recording and
+obscured-tap events reuse the native events verified in sections 3, 5 and
+6, and the Dart tests cover their mapping.
+
+To check by hand: run the example app with a hook or Frida gadget present
+(section 7). **Pass:** the event log shows `Detected hooking:` with the
+signal ids.
