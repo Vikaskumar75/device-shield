@@ -1,20 +1,26 @@
 # device_shield — Handover
 
-**Updated:** 2026-09-28 · **Branch:** `release/0.1.0` (from `main` at
-`8e8f175`) · **Working tree:** release work uncommitted
+**Updated:** 2026-12-10 · **Branch:** `release/0.1.0`, merged to `main`
+(PR #2, `b931712`) · **Working tree:** doc updates and the 0.2.0 hook plan uncommitted
 
 Written for a fresh session picking this up. Read this, then
 [`plans/release-0.1.0.md`](plans/release-0.1.0.md).
 
 ## 1. Where things stand
 
-0.1.0 is prepared for pub.dev but **not published**, and the docs site is not
-deployed. The owner triggers both. Nothing on `release/0.1.0` is committed
-yet.
+**0.1.0 is published on pub.dev** (28 Sep 2026) and `release/0.1.0` is merged
+to `main` via PR #2. Whether the docs site is deployed hasn't been checked.
+
+**The project is closing at the 0.1.0 scope** (owner decision, 2026-12-10).
+Vikas Kumar is the only person working on it. Modules from the original
+initiative card that 0.1.0 doesn't ship (hook detection, app integrity,
+developer options, overlay, clipboard, SSL pinning, secure storage,
+biometrics, event logging, `onThreat` / profiles) are future work, not open
+tasks. `plans/hook-detection-0.2.0.md` is a proposal only.
 
 Git notes:
-- `release/0.1.0` was created tracking `origin/main`. Push it with
-  `git push -u origin release/0.1.0`; a bare `git push` would target `main`.
+- Local `main` is behind `origin/main`; run `git pull` on `main` before
+  branching from it.
 - Claude doesn't run git write commands unless asked (`CLAUDE.md`). The
   `.claude/hooks/git_guard.py` hook prompts for approval.
 
@@ -57,17 +63,16 @@ Git notes:
 | F9 | App Store review risk: `posix_spawn`, write to `/private/` | Open; documented on the iOS setup page |
 | F10 | iOS example can't resolve its Swift package while the package folder is named `app` | Open. Flutter 3.44.8 / Xcode 27 bug that also reproduces with a fresh `flutter create --template=plugin`; apps depending on the plugin are unaffected. Build the example from a copy named `device_shield` (CI does). Renaming `app/` to `device_shield/` removes it |
 
-## 4. Open work
+## 4. Open work (to close the project)
 
 1. **Owner's iPhone test** of screenshot protection (`MANUAL_TEST_PLAN.md`
-   §3), then decide F4.
-2. **Physical-device runs**, Android and iOS, including a rooted or
-   jailbroken device if one is available.
-3. **Commit, push, CI.** The iOS job's simulator build step hasn't run in CI
-   yet.
-4. **Publish** (`cd app && flutter pub publish`) and **deploy the docs**
-   (enable GitHub Pages → Source: GitHub Actions). Both are owner actions.
-5. Later: F2 on iOS, F6, F7, and the roadmap items.
+   §3), then decide F4. If blocking fails, iOS returns `unsupported` and the
+   docs, README and CHANGELOG say so (a 0.1.1 release).
+2. Confirm the docs site is live (GitHub Pages → Source: GitHub Actions).
+3. Physical-device runs, Android and iOS, if devices are available. Not
+   required for closure; the docs already say what's unverified.
+4. Future work only, not needed for closure: F2 on iOS, F6, F7, and the
+   roadmap items.
 
 Small cleanups:
 - Both native plugins still register the legacy `device_shield` channel for

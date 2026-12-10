@@ -15,22 +15,15 @@ import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Add the package
 
-`device_shield` isn't published to pub.dev yet. Until it is, depend on the
-Git repository and pin a commit so a later change can't break your build:
+```bash
+flutter pub add device_shield
+```
+
+Or add it to `pubspec.yaml` and run `flutter pub get`:
 
 ```yaml title="pubspec.yaml"
 dependencies:
-  device_shield:
-    git:
-      url: https://github.com/Vikaskumar75/device-shield.git
-      path: app
-      ref: <commit-sha>
-```
-
-Then:
-
-```bash
-flutter pub get
+  device_shield: ^0.1.0
 ```
 
 Import it:

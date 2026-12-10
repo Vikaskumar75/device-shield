@@ -25,6 +25,8 @@ stay in [`app/`](../app/) because pub.dev requires them there.
 
 - [`plans/release-0.1.0.md`](plans/release-0.1.0.md): scope, phases and open
   questions for the first pub.dev release.
+- [`plans/hook-detection-0.2.0.md`](plans/hook-detection-0.2.0.md): runtime
+  hook detection (Frida, Xposed, Substrate), the next module.
 
 ## Out of date
 
