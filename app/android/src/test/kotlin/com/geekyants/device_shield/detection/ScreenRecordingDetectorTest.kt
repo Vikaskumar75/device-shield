@@ -5,34 +5,41 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/*
- * ScreenRecordingDetector is a pure, stateless "always unsupported on
- * Android" responder (design doc §7.1/§9.5, and Step 5's own Architecture
- * Verification Report) — no real OS call to separate from pure logic here,
- * unlike EmulatorDetector/DebuggerDetector.
- */
 internal class ScreenRecordingDetectorTest {
     @Test
-    fun check_alwaysReportsUnsupported() {
-        val result = ScreenRecordingDetector.check()
+    fun isSupported_shouldBeFalse_belowAndroid15() {
+        assertFalse(ScreenRecordingDetector.isSupported(34))
+    }
+
+    @Test
+    fun isSupported_shouldBeTrue_fromAndroid15() {
+        assertTrue(ScreenRecordingDetector.isSupported(35))
+    }
+
+    @Test
+    fun evaluate_shouldReportUnsupported_belowAndroid15() {
+        val result = ScreenRecordingDetector.evaluate(supported = false, recorded = null)
+
+        assertEquals(false, result["supported"])
+        assertEquals(false, result["isCaptured"])
+    }
+
+    @Test
+    fun evaluate_shouldReportUnsupported_whenNotObserving() {
+        val result = ScreenRecordingDetector.evaluate(supported = true, recorded = null)
 
         assertEquals(false, result["supported"])
     }
 
     @Test
-    fun check_neverFabricatesADetectedCaptureState() {
-        val result = ScreenRecordingDetector.check()
-
-        // Never a false, confident "recording" claim either — isCaptured
-        // must always be false alongside supported:false, per the design
-        // doc's "never a false, confident answer" rule (§13).
-        assertFalse(result["isCaptured"] as Boolean)
-    }
-
-    @Test
-    fun check_includesAHumanReadableReason() {
-        val result = ScreenRecordingDetector.check()
-
-        assertTrue((result["reason"] as String).isNotBlank())
+    fun evaluate_shouldReportTheObservedState_whenObserving() {
+        assertEquals(
+            mapOf("supported" to true, "isCaptured" to true),
+            ScreenRecordingDetector.evaluate(supported = true, recorded = true)
+        )
+        assertEquals(
+            mapOf("supported" to true, "isCaptured" to false),
+            ScreenRecordingDetector.evaluate(supported = true, recorded = false)
+        )
     }
 }

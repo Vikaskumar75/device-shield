@@ -59,7 +59,7 @@
 | Mock location detection | ✅ | Limited |
 | Developer options detection | ✅ | — |
 | Screenshot detection | ✅ API 34+ | ✅ |
-| Screen recording detection | — | ✅ |
+| Screen recording detection | ✅ API 35+ | ✅ |
 | Screenshot protection | ✅ | Experimental |
 | App-switcher protection | ✅ | ✅ |
 | Overlay (tapjacking) protection | ✅ | — |
@@ -142,7 +142,7 @@ DeviceShield.screenshots.listen((_) {
 });
 
 DeviceShield.screenRecordingChanges.listen((isRecorded) {
-  // iOS: recording or mirroring started (true) or stopped (false).
+  // iOS and Android 15+: recording started (true) or stopped (false).
 });
 ```
 

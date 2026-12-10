@@ -231,6 +231,9 @@ class DeviceShieldPlugin internal constructor(
         ObscuredTouchDetector.start(currentActivity) {
             sendEvent("onObscuredTouch", emptyMap<String, Any>())
         }
+        ScreenRecordingDetector.start(currentActivity) { isRecorded ->
+            sendEvent("onScreenCaptureStateChanged", mapOf("isCaptured" to isRecorded))
+        }
         // A configuration change (e.g. rotation) creates a new window without
         // FLAG_SECURE. Re-apply protection that was on. Only when on, so a
         // flag the host app set itself is left alone.
@@ -261,6 +264,7 @@ class DeviceShieldPlugin internal constructor(
         activity?.let {
             ScreenshotDetector.stop(it)
             ObscuredTouchDetector.stop(it)
+            ScreenRecordingDetector.stop(it)
         }
         activity = null
     }

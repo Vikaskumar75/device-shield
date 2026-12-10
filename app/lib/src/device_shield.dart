@@ -98,7 +98,10 @@ abstract final class DeviceShield {
   }
 
   /// Whether the screen is being recorded, mirrored or shown on an external
-  /// display right now. iOS only: `null` where it can't be determined.
+  /// display right now. iOS, and Android 15+ once an activity is attached:
+  /// `null` where it can't be determined. On Android it means your app is
+  /// visible in a recording made with `MediaProjection`, such as the system
+  /// screen recorder or casting.
   static Future<bool?> isScreenRecorded() async {
     try {
       final response = await _invokeMap('isScreenCaptureActive');
@@ -117,8 +120,8 @@ abstract final class DeviceShield {
       .map((_) {});
 
   /// Emits `true` when screen recording or mirroring starts and `false` when
-  /// it stops. iOS only. Emits on changes, not the current state; call
-  /// [isScreenRecorded] for that.
+  /// it stops. iOS and Android 15+. Emits on changes, not the current state;
+  /// call [isScreenRecorded] for that.
   static Stream<bool> get screenRecordingChanges => _nativeEvents
       .where((event) => event.callback == 'onScreenCaptureStateChanged')
       .map((event) => event.data['isCaptured'] == true);
