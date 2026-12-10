@@ -61,6 +61,7 @@
 | Screen recording detection | — | ✅ |
 | Screenshot protection | ✅ | Experimental |
 | App-switcher protection | ✅ | ✅ |
+| Sensitive copy with auto-clear | ✅ | ✅ |
 
 **Requirements:** Flutter 3.44.8+, Android API 21+, iOS 15.0+.
 

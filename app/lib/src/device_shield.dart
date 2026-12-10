@@ -113,6 +113,33 @@ abstract final class DeviceShield {
       .where((event) => event.callback == 'onScreenCaptureStateChanged')
       .map((event) => event.data['isCaptured'] == true);
 
+  /// Copies [text], such as a one-time code or account number, so it doesn't
+  /// linger on the clipboard. Returns whether it was copied.
+  ///
+  /// After [clearAfter], the text is removed, but only if it's still what's
+  /// on the clipboard; something the user copied since is left alone. On
+  /// iOS the system enforces the expiry and the text stays off the user's
+  /// other Apple devices. On Android 13+ the system also hides the clip's
+  /// preview. On Android the removal only happens while your app's process
+  /// is alive.
+  static Future<bool> copySensitive(
+    String text, {
+    Duration clearAfter = const Duration(minutes: 1),
+  }) async {
+    if (clearAfter <= Duration.zero) {
+      throw ArgumentError.value(clearAfter, 'clearAfter', 'must be positive');
+    }
+    try {
+      final response = await _invokeMap('copySensitive', {
+        'text': text,
+        'clearAfterMillis': clearAfter.inMilliseconds,
+      });
+      return response['copied'] == true;
+    } on Object {
+      return false;
+    }
+  }
+
   /// Blocks screenshots and screen recording of your app. On Android this is
   /// `FLAG_SECURE`, which also hides the app in Recents. See the docs site for
   /// iOS support.

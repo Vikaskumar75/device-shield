@@ -41,7 +41,8 @@ void main() {
       DeviceShield.isScreenRecorded,
       DeviceShield.setScreenshotProtection,
       DeviceShield.setAppSwitcherProtection,
+      DeviceShield.copySensitive,
     ];
-    expect(entryPoints, hasLength(9));
+    expect(entryPoints, hasLength(10));
   });
 }

@@ -104,6 +104,12 @@ public class DeviceShieldPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
       result(["applied": applied])
     case "isScreenCaptureActive":
       result(ScreenRecordingDetector.check())
+    case "copySensitive":
+      let arguments = call.arguments as? [String: Any]
+      let text = arguments?["text"] as? String ?? ""
+      let clearAfterMillis = arguments?["clearAfterMillis"] as? Int ?? 0
+      SensitiveClipboard.copy(text, clearAfter: TimeInterval(clearAfterMillis) / 1000)
+      result(["copied": true])
     case "setAppSwitcherProtection":
       // Unlike setScreenshotProtection, this is a real, working mechanism
       // on iOS (AppSwitcherProtection's own doc comment) — the first

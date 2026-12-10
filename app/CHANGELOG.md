@@ -5,6 +5,14 @@ All notable changes to this package are documented here. The format follows
 follows [Semantic Versioning](https://semver.org/). Until 1.0.0, minor
 versions may contain breaking changes.
 
+## 0.2.0 (unreleased)
+
+### Clipboard
+- `DeviceShield.copySensitive(text, clearAfter:)` copies text and removes it
+  after a delay, only if it's still on the clipboard. iOS uses the
+  pasteboard's expiry and keeps the item off other devices; Android marks the
+  clip sensitive (preview hidden on Android 13+).
+
 ## 0.1.0
 
 First release.

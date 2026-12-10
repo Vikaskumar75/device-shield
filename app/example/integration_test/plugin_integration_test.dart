@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:device_shield/device_shield.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -33,6 +34,30 @@ void main() {
             : isNot(CheckStatus.notApplicable),
       );
     }
+  });
+
+  testWidgets('copySensitive removes its own text after the delay', (
+    tester,
+  ) async {
+    const delay = Duration(seconds: 2);
+    expect(await DeviceShield.copySensitive('123456', clearAfter: delay), true);
+    expect((await Clipboard.getData(Clipboard.kTextPlain))?.text, '123456');
+
+    await Future<void>.delayed(delay + const Duration(seconds: 1));
+
+    expect((await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '', '');
+  });
+
+  testWidgets('copySensitive leaves text the user copied since', (
+    tester,
+  ) async {
+    const delay = Duration(seconds: 2);
+    await DeviceShield.copySensitive('123456', clearAfter: delay);
+    await Clipboard.setData(const ClipboardData(text: 'mine'));
+
+    await Future<void>.delayed(delay + const Duration(seconds: 1));
+
+    expect((await Clipboard.getData(Clipboard.kTextPlain))?.text, 'mine');
   });
 
   testWidgets('screen protection can be turned on and off', (tester) async {

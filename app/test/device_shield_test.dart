@@ -184,6 +184,39 @@ void main() {
     });
   });
 
+  group('clipboard', () {
+    test('passes the text and delay to the platform', () async {
+      Object? received;
+      answer({
+        'copySensitive': (Object? args) {
+          received = args;
+          return {'copied': true};
+        },
+      });
+
+      final copied = await DeviceShield.copySensitive(
+        '123456',
+        clearAfter: const Duration(seconds: 30),
+      );
+
+      expect(copied, isTrue);
+      expect(received, {'text': '123456', 'clearAfterMillis': 30000});
+    });
+
+    test('reports not copied on a platform without the plugin', () async {
+      answer({});
+
+      expect(await DeviceShield.copySensitive('123456'), isFalse);
+    });
+
+    test('rejects a delay that is not positive', () {
+      expect(
+        () => DeviceShield.copySensitive('x', clearAfter: Duration.zero),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('protection', () {
     test('passes the requested state and reports it applied', () async {
       Object? received;
