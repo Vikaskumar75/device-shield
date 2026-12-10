@@ -36,6 +36,8 @@ that takes longer than 5 seconds comes back as `failed`.
 | `isScreenRecorded()` | `Future<bool?>` | Current state; `null` where it can't be determined |
 | `setScreenshotProtection(bool)` | `Future<ProtectionResult>` | See [Screenshot protection](../../protection/screenshot/) |
 | `setAppSwitcherProtection(bool)` | `Future<ProtectionResult>` | See [App-switcher protection](../../protection/app-switcher/) |
+| `setOverlayProtection(bool)` | `Future<ProtectionResult>` | Android; see [Overlay protection](../../protection/overlay/) |
+| `obscuredTouches` | `Stream<void>` | Fires for a tap through another app's window. Android |
 
 The streams share one native connection, so you can listen to them from as
 many places as you like.

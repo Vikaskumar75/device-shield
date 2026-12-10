@@ -5,6 +5,16 @@ All notable changes to this package are documented here. The format follows
 follows [Semantic Versioning](https://semver.org/). Until 1.0.0, minor
 versions may contain breaking changes.
 
+## 0.2.0 (unreleased)
+
+### Screen
+- `DeviceShield.setOverlayProtection` (Android) protects against tapjacking:
+  taps through other apps' windows are dropped, and on Android 12+ other
+  apps' overlay windows are hidden. The plugin now declares the normal
+  `HIDE_OVERLAY_WINDOWS` permission.
+- `DeviceShield.obscuredTouches` (Android) fires when a tap reaches the app
+  through another app's window.
+
 ## 0.1.0
 
 First release.

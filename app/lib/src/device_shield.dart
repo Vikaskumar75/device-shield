@@ -113,6 +113,14 @@ abstract final class DeviceShield {
       .where((event) => event.callback == 'onScreenCaptureStateChanged')
       .map((event) => event.data['isCaptured'] == true);
 
+  /// Fires when a tap reaches your app through another app's window drawn on
+  /// top of it, the pattern tapjacking relies on. Android only; never fires
+  /// on iOS. It fires whether or not [setOverlayProtection] is on, so you can
+  /// warn the user.
+  static Stream<void> get obscuredTouches => _nativeEvents
+      .where((event) => event.callback == 'onObscuredTouch')
+      .map((_) {});
+
   /// Blocks screenshots and screen recording of your app. On Android this is
   /// `FLAG_SECURE`, which also hides the app in Recents. See the docs site for
   /// iOS support.
@@ -139,6 +147,13 @@ abstract final class DeviceShield {
     }
     return CheckResult.fromSignalIds(type, _signalIds(response));
   }
+
+  /// Protects your app from tapjacking. On Android, taps that pass through
+  /// another app's window are dropped, and on Android 12+ other apps' overlay
+  /// windows are hidden while your app is showing. Unsupported on iOS, where
+  /// other apps can't draw over yours.
+  static Future<ProtectionResult> setOverlayProtection(bool enabled) =>
+      _protect('setOverlayProtection', enabled);
 
   static Future<ProtectionResult> _protect(String method, bool enabled) async {
     try {

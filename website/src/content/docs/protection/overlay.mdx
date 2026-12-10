@@ -1,0 +1,56 @@
+---
+title: Overlay protection
+description: Protect your Android app from tapjacking by other apps' overlay windows.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Tapjacking is when another app draws a window over yours, often a
+see-through one, to trick the user into tapping something they can't see.
+
+```dart
+// Warn when a tap comes through another app's window.
+DeviceShield.obscuredTouches.listen((_) {
+  // e.g. show "Another app is drawing over this screen"
+});
+
+// Turn on protection for sensitive screens.
+await DeviceShield.setOverlayProtection(true);
+```
+
+## Android
+
+`setOverlayProtection(true)` does two things:
+
+- **Android 12+ (API 31):** other apps' overlay windows are hidden while your
+  app is showing (`Window.setHideOverlayWindows`). System windows, such as
+  the status bar and accessibility services, are not affected. The plugin
+  declares the `HIDE_OVERLAY_WINDOWS` permission for this; it's a normal
+  permission, granted at install with no prompt.
+- **Every version:** taps that pass through another app's window are dropped
+  (`filterTouchesWhenObscured`), so they never reach Flutter.
+
+The setting is re-applied after configuration changes, such as rotation.
+
+`obscuredTouches` fires for every tap that passes through another app's
+window, whether or not protection is on. Android marks those taps with
+`FLAG_WINDOW_IS_OBSCURED`.
+
+<Aside type="note">
+  Android 12+ already blocks taps through most overlays from other apps. A
+  tap only gets through when the overlay is at most 80% opaque, so on
+  Android 12+ you'll see `obscuredTouches` only for those. Overlay protection
+  matters most below Android 12, where any overlay can pass taps through.
+</Aside>
+
+## iOS
+
+Other apps can't draw over yours on iOS. `setOverlayProtection` returns
+`unsupported`, and `obscuredTouches` never fires.
+
+## Limitations
+
+- Below Android 12 the overlay stays visible. Only the taps are dropped, so
+  an overlay can still mislead the user about what's on screen.
+- Accessibility services and system windows aren't covered: Android trusts
+  them.

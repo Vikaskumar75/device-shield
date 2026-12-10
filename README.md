@@ -61,6 +61,7 @@
 | Screen recording detection | — | ✅ |
 | Screenshot protection | ✅ | Experimental |
 | App-switcher protection | ✅ | ✅ |
+| Overlay (tapjacking) protection | ✅ | — |
 
 **Requirements:** Flutter 3.44.8+, Android API 21+, iOS 15.0+.
 
@@ -172,7 +173,7 @@ page.
 ## Roadmap
 
 Coming soon: runtime hook detection (Frida, Xposed), app integrity (Play
-Integrity / App Attest), developer options and overlay detection, Android 15
+Integrity / App Attest), developer options detection, Android 15
 screen-recording detection, and improved iOS mock location. See the
 [roadmap](https://vikaskumar75.github.io/device-shield/reference/roadmap/).
 

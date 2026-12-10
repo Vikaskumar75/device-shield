@@ -7,9 +7,11 @@ import android.os.Looper
 import com.geekyants.device_shield.detection.DebuggerDetector
 import com.geekyants.device_shield.detection.EmulatorDetector
 import com.geekyants.device_shield.detection.MockLocationDetector
+import com.geekyants.device_shield.detection.ObscuredTouchDetector
 import com.geekyants.device_shield.detection.RootDetector
 import com.geekyants.device_shield.detection.ScreenRecordingDetector
 import com.geekyants.device_shield.detection.ScreenshotDetector
+import com.geekyants.device_shield.protection.OverlayProtection
 import com.geekyants.device_shield.protection.ScreenCaptureProtection
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -85,6 +87,7 @@ class DeviceShieldPlugin internal constructor(
 
     private var screenshotProtection = false
     private var appSwitcherProtection = false
+    private var overlayProtection = false
 
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
         applicationContext = flutterPluginBinding.applicationContext
@@ -141,6 +144,8 @@ class DeviceShieldPlugin internal constructor(
             // flag stays set while either is on.
             "setAppSwitcherProtection" -> setProtection(call, result) { appSwitcherProtection = it }
 
+            "setOverlayProtection" -> setOverlayProtection(call, result)
+
             else -> {
                 // Bridge transport is registered; most detector/security
                 // method handlers don't exist yet — that is out of scope
@@ -183,6 +188,18 @@ class DeviceShieldPlugin internal constructor(
         result.success(mapOf("applied" to true))
     }
 
+    private fun setOverlayProtection(call: MethodCall, result: Result) {
+        val currentActivity = activity
+        if (currentActivity == null) {
+            result.success(mapOf("applied" to false))
+            return
+        }
+        val enabled = call.argument<Boolean>("enabled") ?: false
+        val applied = OverlayProtection.apply(currentActivity, enabled)
+        if (applied) overlayProtection = enabled
+        result.success(mapOf("applied" to applied))
+    }
+
     private fun applyFlagSecure(currentActivity: Activity) {
         if (screenshotProtection || appSwitcherProtection) {
             ScreenCaptureProtection.enable(currentActivity)
@@ -206,12 +223,16 @@ class DeviceShieldPlugin internal constructor(
     private fun attachActivity(currentActivity: Activity) {
         activity = currentActivity
         startObservingScreenshots(currentActivity)
+        ObscuredTouchDetector.start(currentActivity) {
+            sendEvent("onObscuredTouch", emptyMap<String, Any>())
+        }
         // A configuration change (e.g. rotation) creates a new window without
         // FLAG_SECURE. Re-apply protection that was on. Only when on, so a
         // flag the host app set itself is left alone.
         if (screenshotProtection || appSwitcherProtection) {
             ScreenCaptureProtection.enable(currentActivity)
         }
+        if (overlayProtection) OverlayProtection.apply(currentActivity, true)
     }
 
     override fun onDetachedFromActivity() {
@@ -232,7 +253,10 @@ class DeviceShieldPlugin internal constructor(
     }
 
     private fun detachActivity() {
-        activity?.let { ScreenshotDetector.stop(it) }
+        activity?.let {
+            ScreenshotDetector.stop(it)
+            ObscuredTouchDetector.stop(it)
+        }
         activity = null
     }
 

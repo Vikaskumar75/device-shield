@@ -14,6 +14,13 @@
   <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
 
   <!--
+    Overlay protection (OverlayProtection.kt) — Android 12+ (API 31)
+    Window#setHideOverlayWindows() needs this normal, install-time
+    permission. Ignored below API 31.
+  -->
+  <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+
+  <!--
     FR-01 root detection (RootDetector.kt) — Android 11+ (API 30) restricts
     PackageManager#getPackageInfo() for a specific package name to
     NameNotFoundException unless declared here or covered by the
