@@ -122,7 +122,10 @@ final class SecurityEventHub {
       StreamController.broadcast(onListen: _listenToNative, onCancel: _cancel);
 
   void _listenToNative() {
-    _nativeSubscription = _nativeEvents().listen(_controller.add);
+    _nativeSubscription = _nativeEvents().listen(
+      _controller.add,
+      onError: _controller.addError,
+    );
   }
 
   // Clears the field before awaiting, so a listener that arrives during the

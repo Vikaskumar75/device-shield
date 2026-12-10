@@ -39,6 +39,13 @@ What has actually been observed running, as of 0.1.0:
 | Screenshot protection | ✓ black system screenshot and `screencap`, also after rotation | Installs cleanly; **blocking not verifiable on the Simulator** |
 | App-switcher protection | ✓ (same flag) | ✓ |
 | No crash on attach (Android 14+ permission) | ✓ | — |
+| Developer options | ✓ USB debugging and developer options on and off; a `clear` result needs a phone | ✓ not applicable |
+| Runtime hook detection | ✓ Frida gadget detected; clean app clear | ✓ injected library named like Frida detected; clean app clear |
+| Screen recording detection | Not recording reported; start and stop not yet observed | Not tested |
+| Overlay protection | ✓ semi-transparent overlay hidden, obscured taps reported | — |
+| Sensitive copy | ✓ cleared after the delay (after returning, if the app was in the background); newer user copies kept | ✓ |
+| Secure storage | ✓ write, read, replace, delete | ✓ |
+| Security event stream | ✓ check and protection events | ✓ check and protection events |
 | Biometric authentication | ✓ success, cancel, app sent to background | ✓ success, cancel, missing Face ID usage text |
 | App integrity | Reaches Play: a made-up project number returns `invalidRequest` (-16). No real token yet | `unsupported` on the Simulator, as expected |
 

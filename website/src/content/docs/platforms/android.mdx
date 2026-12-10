@@ -26,6 +26,25 @@ Screenshot detection on Android 14 (API 34) and later uses
 a *normal* permission: granted at install, with no prompt. Older Android
 versions ignore it.
 
+### Other normal permissions
+
+```xml
+<uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+<uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
+<uses-permission android:name="android.permission.USE_BIOMETRIC" />
+```
+
+All three are *normal* permissions, granted at install with no prompt:
+
+- `HIDE_OVERLAY_WINDOWS`: [overlay protection](../../protection/overlay/)
+  hides other apps' overlays on Android 12 (API 31) and later.
+- `DETECT_SCREEN_RECORDING`: screen recording detection on Android 15
+  (API 35) and later.
+- `USE_BIOMETRIC`: the [biometric prompt](../../protection/biometrics/) on
+  Android 9 (API 28) and later.
+
+Older Android versions ignore the ones they don't know.
+
 ### `<queries>` package visibility
 
 Android 11 (API 30) and later hide other installed apps unless you declare

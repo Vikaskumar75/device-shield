@@ -250,9 +250,9 @@ Not yet observed, and needed before release:
 
 Observed 2026-12-10 through the device test on the Android 17 emulator and
 the iOS 26.5 Simulator: `checkDebugger()` and `setAppSwitcherProtection`
-each produced one event of the matching type. Screenshot, recording and
-obscured-tap events reuse the native events verified in sections 3, 5 and
-6, and the Dart tests cover their mapping.
+each produced one event of the matching type. Screenshot and obscured-tap
+events reuse the native events verified in section 2 (M2) and section 5;
+the Dart tests cover their mapping to `SecurityEvent` types.
 
 To check by hand: run the example app with a hook or Frida gadget present
 (section 7). **Pass:** the event log shows `Detected hooking:` with the
