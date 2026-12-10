@@ -16,6 +16,9 @@ enum CheckType {
 
   /// A mocked (fake) location.
   mockLocation,
+
+  /// Developer options or debugging turned on in Android settings.
+  developerOptions,
 }
 
 /// The outcome of a single check.

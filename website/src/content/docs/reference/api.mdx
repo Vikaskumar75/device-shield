@@ -17,12 +17,13 @@ A static class. There's nothing to initialise, and no method throws.
 
 | Method | Returns | Notes |
 |---|---|---|
-| `check()` | `Future<SecurityReport>` | Runs every check below |
+| `check()` | `Future<SecurityReport>` | Runs every check below except `checkDeveloperOptions()` |
 | `checkRoot()` | `Future<CheckResult>` | Android; `notApplicable` on iOS |
 | `checkJailbreak()` | `Future<CheckResult>` | iOS devices; `notApplicable` on Android and the iOS Simulator |
 | `checkEmulator()` | `Future<CheckResult>` | Android emulator or iOS Simulator |
 | `checkDebugger()` | `Future<CheckResult>` | |
 | `checkMockLocation()` | `Future<MockLocationResult>` | Location signals need your app's location permission |
+| `checkDeveloperOptions()` | `Future<CheckResult>` | Android; `notApplicable` on iOS. **Not** run by `check()` |
 
 On Android, checks run on a background thread and one at a time. A check
 that takes longer than 5 seconds comes back as `failed`.
@@ -44,7 +45,7 @@ many places as you like.
 
 | Member | Type | Meaning |
 |---|---|---|
-| `type` | `CheckType` | `root`, `jailbreak`, `emulator`, `debugger` or `mockLocation` |
+| `type` | `CheckType` | `root`, `jailbreak`, `emulator`, `debugger`, `mockLocation` or `developerOptions` |
 | `status` | `CheckStatus` | `detected`, `clear`, `notApplicable` or `failed` |
 | `detected` | `bool` | `status == CheckStatus.detected` |
 | `signals` | `List<Signal>` | Every signal that fired, including weak ones |

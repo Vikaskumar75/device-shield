@@ -142,6 +142,35 @@ void main() {
       expect(result.locationAvailable, isTrue);
     });
 
+    test('developer options are detected from any one setting', () async {
+      answer({
+        'checkDeveloperOptions': {
+          'signals': ['usb_debugging_enabled'],
+        },
+      });
+
+      final result = await DeviceShield.checkDeveloperOptions();
+
+      expect(result.type, CheckType.developerOptions);
+      expect(result.status, CheckStatus.detected);
+    });
+
+    test('check() leaves out developer options', () async {
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(_methods, (call) async {
+        calls.add(call.method);
+        return {'signals': <String>[]};
+      });
+
+      final report = await DeviceShield.check();
+
+      expect(calls, isNot(contains('checkDeveloperOptions')));
+      expect(
+        report.all.map((r) => r.type),
+        isNot(contains(CheckType.developerOptions)),
+      );
+    });
+
     test('check() runs every check and summarises them', () async {
       answer({
         'checkRoot': {'signals': <String>[], 'applicable': true},

@@ -37,6 +37,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   SecurityReport? _report;
+  CheckResult? _developerOptions;
   bool _checking = false;
 
   bool _screenshotProtection = false;
@@ -72,10 +73,14 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _runChecks() async {
     setState(() => _checking = true);
-    final report = await DeviceShield.check();
+    final (report, developerOptions) = await (
+      DeviceShield.check(),
+      DeviceShield.checkDeveloperOptions(),
+    ).wait;
     if (!mounted) return;
     setState(() {
       _report = report;
+      _developerOptions = developerOptions;
       _checking = false;
     });
   }
@@ -143,7 +148,8 @@ class _HomePageState extends State<HomePage> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else
-              for (final result in report.all) _CheckTile(result),
+              for (final result in [...report.all, ?_developerOptions])
+                _CheckTile(result),
             const SizedBox(height: 24),
             const _SectionHeader(title: 'Screen'),
             SwitchListTile(
@@ -224,6 +230,7 @@ class _CheckTile extends StatelessWidget {
     CheckType.emulator: 'Emulator / simulator',
     CheckType.debugger: 'Debugger',
     CheckType.mockLocation: 'Mock location',
+    CheckType.developerOptions: 'Developer options (not in check())',
   };
 
   @override

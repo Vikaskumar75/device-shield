@@ -35,6 +35,21 @@ void main() {
     }
   });
 
+  testWidgets('the developer options check runs on this platform', (
+    tester,
+  ) async {
+    final result = await DeviceShield.checkDeveloperOptions();
+
+    // ignore: avoid_print
+    print(result);
+    expect(
+      result.status,
+      Platform.isIOS
+          ? CheckStatus.notApplicable
+          : isNot(anyOf(CheckStatus.failed, CheckStatus.notApplicable)),
+    );
+  });
+
   testWidgets('screen protection can be turned on and off', (tester) async {
     final on = await DeviceShield.setAppSwitcherProtection(true);
     final off = await DeviceShield.setAppSwitcherProtection(false);

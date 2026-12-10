@@ -63,6 +63,16 @@ abstract final class DeviceShield {
   static Future<CheckResult> checkDebugger() =>
       _check(CheckType.debugger, 'checkDebugger');
 
+  /// Checks whether developer options, USB debugging or wireless debugging
+  /// are turned on. Android only; not applicable on iOS.
+  ///
+  /// Not part of [check]: developer options are on for most developers'
+  /// phones and many enthusiasts', so they say little about whether a device
+  /// is compromised. Use it when a policy forbids them, such as for payment
+  /// screens.
+  static Future<CheckResult> checkDeveloperOptions() =>
+      _check(CheckType.developerOptions, 'checkDeveloperOptions');
+
   /// Checks for a mocked location. Location-based signals only work if your
   /// app already holds location permission; the SDK never requests it.
   static Future<MockLocationResult> checkMockLocation() async {

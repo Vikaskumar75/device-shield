@@ -41,6 +41,12 @@ const Map<String, SignalStrength> signalStrengths = {
   'ptrace_flag': SignalStrength.strong,
   'debuggable_flag': SignalStrength.weak,
 
+  // Developer options (Android). Each one is a direct read of the setting,
+  // so any of them means the condition holds.
+  'developer_options_enabled': SignalStrength.strong,
+  'usb_debugging_enabled': SignalStrength.strong,
+  'wireless_debugging_enabled': SignalStrength.strong,
+
   // Mock location
   'mock_provider_flag': SignalStrength.strong,
   'mock_app_selected_for_this_app': SignalStrength.strong,

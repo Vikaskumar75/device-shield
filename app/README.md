@@ -57,6 +57,7 @@
 | Emulator / simulator detection | ✅ | ✅ |
 | Debugger detection | ✅ | ✅ |
 | Mock location detection | ✅ | Limited |
+| Developer options detection | ✅ | — |
 | Screenshot detection | ✅ API 34+ | ✅ |
 | Screen recording detection | — | ✅ |
 | Screenshot protection | ✅ | Experimental |
@@ -172,7 +173,7 @@ page.
 ## Roadmap
 
 Coming soon: runtime hook detection (Frida, Xposed), app integrity (Play
-Integrity / App Attest), developer options and overlay detection, Android 15
+Integrity / App Attest), overlay detection, Android 15
 screen-recording detection, and improved iOS mock location. See the
 [roadmap](https://vikaskumar75.github.io/device-shield/reference/roadmap/).
 

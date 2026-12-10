@@ -80,3 +80,24 @@ Record the iOS version, device model and each step's result here:
 | 4. Recording blank | | |
 | 5. Layout and touch normal | | |
 | 6. Off restores content | | |
+
+## 4. Developer options (Android)
+
+Observed on the Android 17 emulator (API 37), 2026-12-10, through the
+integration test with settings changed over `adb shell settings put global`:
+
+| Settings | Result |
+|---|---|
+| Stock emulator: `development_settings_enabled` unset, `adb_enabled=1` | `detected`, `usb_debugging_enabled` |
+| `development_settings_enabled=1` | `detected`, `developer_options_enabled` and `usb_debugging_enabled` |
+| `development_settings_enabled=0` | `detected`, `usb_debugging_enabled` |
+
+Not yet observed: a `clear` result and `wireless_debugging_enabled`. Both
+need a physical phone, because the test reaches the emulator over adb. On a
+phone:
+
+1. With developer options off, run the example app from a release APK
+   installed over USB, then unplug and turn USB debugging off. **Pass:** the
+   developer options row is `clear`.
+2. Turn on developer options and wireless debugging. **Pass:** the row lists
+   `developer_options_enabled` and `wireless_debugging_enabled`.

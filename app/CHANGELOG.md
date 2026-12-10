@@ -5,6 +5,18 @@ All notable changes to this package are documented here. The format follows
 follows [Semantic Versioning](https://semver.org/). Until 1.0.0, minor
 versions may contain breaking changes.
 
+## 0.2.0 (unreleased)
+
+### Breaking
+- `CheckType` has a new value, `developerOptions`. An exhaustive `switch`
+  over `CheckType` needs a case for it.
+
+### Detection
+- `DeviceShield.checkDeveloperOptions()` (Android) reports whether developer
+  options, USB debugging or wireless debugging are on. Not applicable on iOS.
+  It isn't part of `check()` or `SecurityReport`, because developer options
+  are on for many legitimate users.
+
 ## 0.1.0
 
 First release.

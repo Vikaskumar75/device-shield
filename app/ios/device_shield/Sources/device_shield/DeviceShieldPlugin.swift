@@ -81,6 +81,9 @@ public class DeviceShieldPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
         "signals": [String](),
         "applicable": false,
       ])
+    case "checkDeveloperOptions":
+      // iOS has no public API for reading Developer Mode.
+      result(["signals": [String](), "applicable": false])
     case "checkMockLocation":
       // FR-06: real signal evaluation on both platforms — mock location
       // is a real concept on iOS and Android alike, unlike checkRoot's

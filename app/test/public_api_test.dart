@@ -38,10 +38,11 @@ void main() {
       DeviceShield.checkEmulator,
       DeviceShield.checkDebugger,
       DeviceShield.checkMockLocation,
+      DeviceShield.checkDeveloperOptions,
       DeviceShield.isScreenRecorded,
       DeviceShield.setScreenshotProtection,
       DeviceShield.setAppSwitcherProtection,
     ];
-    expect(entryPoints, hasLength(9));
+    expect(entryPoints, hasLength(10));
   });
 }

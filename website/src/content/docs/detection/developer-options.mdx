@@ -1,0 +1,40 @@
+---
+title: Developer options detection
+description: Detect whether developer options, USB debugging or wireless debugging are on, with device_shield on Android.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+```dart
+final result = await DeviceShield.checkDeveloperOptions();
+if (result.detected) {
+  // e.g. refuse to show a payment screen
+}
+```
+
+Android only. On iOS the result is `notApplicable`: iOS has no public API for
+reading Developer Mode.
+
+<Aside type="caution">
+  This check is **not** part of `check()` or `SecurityReport`, and
+  `anyDetected` ignores it. Developer options are on for most developers'
+  phones and many enthusiasts', so on their own they say little about whether
+  a device is compromised. Call it yourself where a policy forbids them.
+</Aside>
+
+## Android signals
+
+| Signal | Check |
+|---|---|
+| `developer_options_enabled` | `Settings.Global.DEVELOPMENT_SETTINGS_ENABLED` |
+| `usb_debugging_enabled` | `Settings.Global.ADB_ENABLED` |
+| `wireless_debugging_enabled` | The `adb_wifi_enabled` global setting (Android 11+) |
+
+All three are strong, because each is a direct read of the setting. Any one
+of them means `detected`.
+
+## Limitations
+
+The settings are read when you call the check. A user can turn developer
+options on afterwards, so call it again at the moment it matters. On a rooted
+device the settings can be faked.
