@@ -28,11 +28,11 @@ process. That determines what it can and can't do.
   determined attacker can make every `device_shield` result come back clean.
 </Aside>
 
-- **It isn't attestation.** If your server must know that a request comes
-  from a genuine, unmodified copy of your app on a genuine device, use
-  [Play Integrity](https://developer.android.com/google/play/integrity) on
-  Android and [App Attest](https://developer.apple.com/documentation/devicecheck)
-  on iOS. Both need your server to verify a signed token.
+- **Its checks aren't attestation.** If your server must know that a
+  request comes from a genuine, unmodified copy of your app on a genuine
+  device, use [app integrity](../../protection/app-integrity/) (Play
+  Integrity and App Attest). The SDK obtains the signed token; your server
+  must verify it.
 - **It isn't authorisation.** Never let a client-side result grant access
   to anything. The server decides.
 - **It can't make iOS block screenshots.** Apple provides no supported API
@@ -53,7 +53,9 @@ Before you block anyone:
 
 ## Data and privacy
 
-- The SDK makes **no network requests** and **stores nothing**.
+- The SDK makes **no network requests of its own** and **stores nothing**.
+  App integrity calls go through Google Play services or Apple's
+  DeviceCheck, which contact Google or Apple, and only when you call them.
 - Results stay in your app. What you do with them is up to you.
 - The iOS privacy manifest declares no tracking, no collected data and no
   required-reason APIs.

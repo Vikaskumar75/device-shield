@@ -35,6 +35,32 @@ void main() {
     }
   });
 
+  testWidgets('integrity calls answer without throwing', (tester) async {
+    final IntegrityResult result;
+    if (Platform.isIOS) {
+      final supported = await DeviceShield.appAttest.isSupported();
+      result = await DeviceShield.appAttest.generateKey();
+      // ignore: avoid_print
+      print('appAttest supported: $supported, generateKey: $result');
+      if (!supported) {
+        expect((result as IntegrityFailure).error, IntegrityError.unsupported);
+      }
+    } else {
+      expect(await DeviceShield.appAttest.isSupported(), isFalse);
+      final attest = await DeviceShield.appAttest.generateKey();
+      expect((attest as IntegrityFailure).error, IntegrityError.unsupported);
+
+      // A made-up project number: this checks the call path, not a verdict.
+      result = await DeviceShield.requestPlayIntegrityToken(
+        requestHash: 'integration-test',
+        cloudProjectNumber: 1,
+      );
+      // ignore: avoid_print
+      print('requestPlayIntegrityToken: $result');
+    }
+    expect(result, isNotNull);
+  });
+
   testWidgets('screen protection can be turned on and off', (tester) async {
     final on = await DeviceShield.setAppSwitcherProtection(true);
     final off = await DeviceShield.setAppSwitcherProtection(false);

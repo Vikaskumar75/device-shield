@@ -39,8 +39,9 @@
   in the app switcher, and get notified when a screenshot is taken.
 - ✅ **Honest results.** A check that doesn't apply says so, and a check that
   can't run returns `failed`. Nothing throws, and nothing silently passes.
-- 🔒 **Private by design.** No network requests, nothing stored, no data
-  collected.
+- 🔒 **Private by design.** No network requests of its own, nothing stored,
+  no data collected. App integrity contacts Google or Apple only when you
+  call it.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Vikaskumar75/device-shield/main/app/screenshots/android.png" alt="Example app on Android" width="280">
@@ -61,8 +62,9 @@
 | Screen recording detection | — | ✅ |
 | Screenshot protection | ✅ | Experimental |
 | App-switcher protection | ✅ | ✅ |
+| App integrity (Play Integrity / App Attest) | ✅ | ✅ |
 
-**Requirements:** Flutter 3.44.8+, Android API 21+, iOS 15.0+.
+**Requirements:** Flutter 3.44.8+, Android API 23+, iOS 15.0+.
 
 ## Installation
 
@@ -154,9 +156,8 @@ hide root or hook the checks themselves (Magisk DenyList, Shamiko, Frida).
 Treat the results as **risk signals** that raise the cost of tampering and
 let your app adapt, not as proof.
 
-For hard guarantees, pair `device_shield` with server-verified attestation
-([Play Integrity](https://developer.android.com/google/play/integrity),
-[App Attest](https://developer.apple.com/documentation/devicecheck)), and
+For hard guarantees, use its app integrity calls (Play Integrity and App
+Attest) and verify the result on your server, and
 never let a client-side result grant access on its own. More in the
 [security model](https://vikaskumar75.github.io/device-shield/concepts/security-model/).
 
@@ -171,8 +172,7 @@ page.
 
 ## Roadmap
 
-Coming soon: runtime hook detection (Frida, Xposed), app integrity (Play
-Integrity / App Attest), developer options and overlay detection, Android 15
+Coming soon: runtime hook detection (Frida, Xposed), developer options and overlay detection, Android 15
 screen-recording detection, and improved iOS mock location. See the
 [roadmap](https://vikaskumar75.github.io/device-shield/reference/roadmap/).
 

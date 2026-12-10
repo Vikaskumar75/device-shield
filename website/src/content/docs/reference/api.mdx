@@ -40,6 +40,19 @@ that takes longer than 5 seconds comes back as `failed`.
 The streams share one native connection, so you can listen to them from as
 many places as you like.
 
+### App integrity
+
+| Member | Returns | Notes |
+|---|---|---|
+| `requestPlayIntegrityToken({requestHash, cloudProjectNumber})` | `Future<IntegrityResult>` | Android. Your server must verify the token |
+| `appAttest.isSupported()` | `Future<bool>` | iOS devices; `false` elsewhere |
+| `appAttest.generateKey()` | `Future<IntegrityResult>` | The key id |
+| `appAttest.attestKey(keyId, clientDataHash)` | `Future<IntegrityResult>` | Base64 attestation |
+| `appAttest.generateAssertion(keyId, clientDataHash)` | `Future<IntegrityResult>` | Base64 assertion |
+
+See [App integrity](../../protection/app-integrity/). These calls allow 60
+seconds instead of 5, and throw `ArgumentError` for invalid arguments.
+
 ## `CheckResult`
 
 | Member | Type | Meaning |

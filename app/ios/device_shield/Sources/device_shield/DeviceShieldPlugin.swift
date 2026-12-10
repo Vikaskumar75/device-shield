@@ -112,11 +112,35 @@ public class DeviceShieldPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
       let enabled = (call.arguments as? [String: Any])?["enabled"] as? Bool ?? false
       let applied = enabled ? AppSwitcherProtection.enable() : AppSwitcherProtection.disable()
       result(["applied": applied])
+    case "requestPlayIntegrityToken":
+      // Play Integrity is Android only; iOS uses App Attest.
+      result(["error": "unsupported", "code": "platform"])
+    case "appAttestIsSupported":
+      result(["value": AppAttest.isSupported])
+    case "appAttestGenerateKey":
+      AppAttest.generateKey(completion: result)
+    case "appAttestAttestKey", "appAttestGenerateAssertion":
+      handleAppAttest(call, result: result)
     default:
       // Bridge transport is registered; most detector/security method
       // handlers don't exist yet — that is out of scope until each one's
       // own milestone lands.
       result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func handleAppAttest(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    let arguments = call.arguments as? [String: Any] ?? [:]
+    guard let keyId = arguments["keyId"] as? String,
+      let hash = arguments["clientDataHash"] as? FlutterStandardTypedData
+    else {
+      result(["error": "invalidRequest", "code": "arguments"])
+      return
+    }
+    if call.method == "appAttestAttestKey" {
+      AppAttest.attestKey(keyId, clientDataHash: hash.data, completion: result)
+    } else {
+      AppAttest.generateAssertion(keyId, clientDataHash: hash.data, completion: result)
     }
   }
 

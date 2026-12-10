@@ -15,6 +15,11 @@ void main() {
       const CheckResult(type: CheckType.root, status: CheckStatus.clear),
       const MockLocationResult(status: CheckStatus.clear),
       ProtectionResult.applied,
+      IntegrityError.failed,
+      const IntegritySuccess('token'),
+      const IntegrityFailure(IntegrityError.failed),
+      DeviceShield.appAttest,
+      AppAttest.clientDataHashLength,
     ];
     const clear = CheckResult(type: CheckType.root, status: CheckStatus.clear);
     const report = SecurityReport(
@@ -25,7 +30,7 @@ void main() {
       mockLocation: MockLocationResult(status: CheckStatus.clear),
     );
 
-    expect(types, hasLength(7));
+    expect(types, hasLength(12));
     expect(report.anyDetected, isFalse);
   });
 
@@ -41,7 +46,12 @@ void main() {
       DeviceShield.isScreenRecorded,
       DeviceShield.setScreenshotProtection,
       DeviceShield.setAppSwitcherProtection,
+      DeviceShield.requestPlayIntegrityToken,
+      DeviceShield.appAttest.isSupported,
+      DeviceShield.appAttest.generateKey,
+      DeviceShield.appAttest.attestKey,
+      DeviceShield.appAttest.generateAssertion,
     ];
-    expect(entryPoints, hasLength(9));
+    expect(entryPoints, hasLength(14));
   });
 }

@@ -5,6 +5,22 @@ All notable changes to this package are documented here. The format follows
 follows [Semantic Versioning](https://semver.org/). Until 1.0.0, minor
 versions may contain breaking changes.
 
+## 0.2.0 (unreleased)
+
+### Breaking
+- The minimum Android version is now API 23 (Android 6.0), up from 21. The
+  Play Integrity library and the Play services libraries it uses require it.
+
+### App integrity
+- `DeviceShield.requestPlayIntegrityToken()` gets a Play Integrity token
+  (Standard API) for your server to verify. Adds the
+  `com.google.android.play:integrity` dependency.
+- `DeviceShield.appAttest` generates App Attest keys, attestations and
+  assertions on iOS devices for your server to verify.
+- Results are an `IntegrityResult`: `IntegritySuccess` or
+  `IntegrityFailure` with an `IntegrityError`. Calls never throw except on
+  invalid arguments.
+
 ## 0.1.0
 
 First release.

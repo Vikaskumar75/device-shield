@@ -5,7 +5,10 @@ description: What device_shield adds to your Android app, and what you need to c
 
 import { Aside } from '@astrojs/starlight/components';
 
-Minimum: **API 21**. The plugin compiles against API 36 with Java 17.
+Minimum: **API 23**. The plugin compiles against API 36 with Java 17. It
+depends on `com.google.android.play:integrity` for
+[app integrity](../../protection/app-integrity/), which pulls in Google Play
+services libraries.
 
 ## Merged into your manifest
 
@@ -39,6 +42,12 @@ restricts.
   but the matching signals then stop working without an error. Removing
   `DETECT_SCREEN_CAPTURE` disables screenshot detection on API 34+.
 </Aside>
+
+### From the Play Integrity library
+
+The `com.google.android.play:integrity` dependency merges two entries of
+its own: a non-exported `PlayCoreDialogWrapperActivity` (Play's dialogs) and
+the `com.google.android.gms.version` meta-data. Neither adds a permission.
 
 ## Location permission (for mock location)
 

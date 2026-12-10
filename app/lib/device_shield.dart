@@ -13,4 +13,5 @@
 library;
 
 export 'src/device_shield.dart' show DeviceShield;
+export 'src/integrity.dart' hide invokeIntegrity;
 export 'src/results.dart';

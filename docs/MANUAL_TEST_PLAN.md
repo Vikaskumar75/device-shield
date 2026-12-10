@@ -80,3 +80,27 @@ Record the iOS version, device model and each step's result here:
 | 4. Recording blank | | |
 | 5. Layout and touch normal | | |
 | 6. Off restores content | | |
+
+## 4. App integrity
+
+Observed 2026-12-10 through the device test:
+
+| Case | Result |
+|---|---|
+| Android 17 emulator (Google Play image), made-up cloud project number | `IntegrityFailure(invalidRequest, -16)`: Play was reached and rejected the project |
+| Android 17 emulator, App Attest calls | `isSupported()` is `false`; `generateKey()` returns `unsupported` |
+| iOS 26.5 Simulator | `isSupported()` is `false`; `generateKey()` returns `unsupported` |
+
+`AppAttestTests.swift` (error-code mapping) is linted but not run, like
+the other Swift tests: `swift test` can't resolve UIKit and Flutter.
+
+Not yet observed, and needed before release:
+
+1. **A real Play Integrity token.** Link a Cloud project in the Play Console,
+   install the example through internal app sharing, and run it with
+   `--dart-define=CLOUD_PROJECT_NUMBER=<number>`. **Pass:** the event log
+   shows `IntegritySuccess`, and Google's `decodeIntegrityToken` accepts the
+   token with the same request hash.
+2. **App Attest on an iPhone** with the App Attest capability. **Pass:**
+   `generateKey`, `attestKey` and `generateAssertion` return values, and a
+   server verifies the attestation.

@@ -112,7 +112,10 @@ argue with them in review.
 - **Never throw across the channel.** An expected failure (timeout, missing
   permission, unsupported OS version) comes back as a result with a failure
   status.
-- **No network access and no persistence** from the SDK itself.
+- **No network access and no persistence** from the SDK itself. The one
+  exception is app integrity: Play Integrity and App Attest contact Google
+  or Apple through the platform's own services, and only when the host app
+  calls them.
 - **Never log sensitive data.** That includes device identifiers and
   location values.
 
@@ -124,7 +127,7 @@ argue with them in review.
   [required-reason API](https://developer.apple.com/documentation/bundleresources/privacy_manifest_files/describing_use_of_required_reason_api)
   (file timestamps, `UserDefaults`, system boot time, disk space) must
   update `app/ios/device_shield/Sources/device_shield/PrivacyInfo.xcprivacy`.
-- Minimum versions are Android API 21 and iOS 15.0. Guard any newer API
+- Minimum versions are Android API 23 and iOS 15.0. Guard any newer API
   with `Build.VERSION.SDK_INT` / `#available`.
 
 ### Simplicity

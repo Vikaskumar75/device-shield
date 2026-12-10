@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'integrity.dart';
 import 'results.dart';
 
 /// Runtime device-security checks and screen protections.
@@ -22,6 +23,9 @@ abstract final class DeviceShield {
     'device_shield/native_bridge',
   );
   static const EventChannel _events = EventChannel('device_shield/events');
+
+  /// Apple App Attest, on iOS devices that support it.
+  static const AppAttest appAttest = AppAttest(_methods);
 
   /// How long a native call may take before it counts as failed.
   @visibleForTesting
@@ -122,6 +126,38 @@ abstract final class DeviceShield {
   /// Hides your app's content in the app switcher / Recents screen.
   static Future<ProtectionResult> setAppSwitcherProtection(bool enabled) =>
       _protect('setAppSwitcherProtection', enabled);
+
+  /// Requests a Play Integrity token (Standard API) for [requestHash], a
+  /// hash of the request you want to protect. Android only; iOS returns
+  /// [IntegrityError.unsupported].
+  ///
+  /// [cloudProjectNumber] is the Google Cloud project linked to your app in
+  /// the Play Console. Send the token to your server, which decrypts it with
+  /// Google and checks the verdicts and the request hash. The token means
+  /// nothing until your server has verified it.
+  static Future<IntegrityResult> requestPlayIntegrityToken({
+    required String requestHash,
+    required int cloudProjectNumber,
+  }) {
+    if (requestHash.isEmpty) {
+      throw ArgumentError.value(
+        requestHash,
+        'requestHash',
+        'must not be empty',
+      );
+    }
+    if (cloudProjectNumber <= 0) {
+      throw ArgumentError.value(
+        cloudProjectNumber,
+        'cloudProjectNumber',
+        'must be positive',
+      );
+    }
+    return invokeIntegrity(_methods, 'requestPlayIntegrityToken', {
+      'requestHash': requestHash,
+      'cloudProjectNumber': cloudProjectNumber,
+    });
+  }
 
   static Future<CheckResult> _check(CheckType type, String method) async {
     final Map<Object?, Object?> response;

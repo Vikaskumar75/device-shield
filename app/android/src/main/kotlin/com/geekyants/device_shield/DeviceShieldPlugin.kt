@@ -10,6 +10,7 @@ import com.geekyants.device_shield.detection.MockLocationDetector
 import com.geekyants.device_shield.detection.RootDetector
 import com.geekyants.device_shield.detection.ScreenRecordingDetector
 import com.geekyants.device_shield.detection.ScreenshotDetector
+import com.geekyants.device_shield.integrity.PlayIntegrity
 import com.geekyants.device_shield.protection.ScreenCaptureProtection
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -86,6 +87,9 @@ class DeviceShieldPlugin internal constructor(
     private var screenshotProtection = false
     private var appSwitcherProtection = false
 
+    // Created on first use, so apps that never call it don't bind to Play.
+    private val playIntegrity by lazy { PlayIntegrity(applicationContext) }
+
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
         applicationContext = flutterPluginBinding.applicationContext
 
@@ -140,6 +144,11 @@ class DeviceShieldPlugin internal constructor(
             // protections are the same flag. Each keeps its own state, and the
             // flag stays set while either is on.
             "setAppSwitcherProtection" -> setProtection(call, result) { appSwitcherProtection = it }
+
+            "requestPlayIntegrityToken" -> playIntegrity.requestToken(
+                cloudProjectNumber = call.argument<Number>("cloudProjectNumber")?.toLong() ?: 0L,
+                requestHash = call.argument<String>("requestHash").orEmpty()
+            ) { result.success(it) }
 
             else -> {
                 // Bridge transport is registered; most detector/security
