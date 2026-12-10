@@ -42,6 +42,7 @@ class _HomePageState extends State<HomePage> {
 
   bool _screenshotProtection = false;
   bool _appSwitcherProtection = false;
+  bool _overlayProtection = false;
   bool? _screenRecorded;
   final List<String> _events = [];
   final List<StreamSubscription<Object?>> _subscriptions = [];
@@ -51,6 +52,11 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _subscriptions
       ..add(DeviceShield.screenshots.listen((_) => _log('Screenshot taken')))
+      ..add(
+        DeviceShield.obscuredTouches.listen(
+          (_) => _log('Tap through another app\'s window'),
+        ),
+      )
       ..add(
         DeviceShield.screenRecordingChanges.listen((recording) {
           setState(() => _screenRecorded = recording);
@@ -113,6 +119,15 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Future<void> _setOverlayProtection(bool enabled) async {
+    final result = await DeviceShield.setOverlayProtection(enabled);
+    if (!mounted) return;
+    if (result == ProtectionResult.applied) {
+      setState(() => _overlayProtection = enabled);
+    }
+    _log('Overlay protection ${enabled ? 'on' : 'off'}: ${result.name}');
+  }
+
   void _log(String message) {
     if (!mounted) return;
     final time = TimeOfDay.now().format(context);
@@ -165,6 +180,12 @@ class _HomePageState extends State<HomePage> {
               value: _appSwitcherProtection,
               onChanged: (value) =>
                   _setProtection(screenshot: false, enabled: value),
+            ),
+            SwitchListTile(
+              title: const Text('Overlay protection'),
+              subtitle: const Text('Blocks taps through other apps\' windows'),
+              value: _overlayProtection,
+              onChanged: _setOverlayProtection,
             ),
             ListTile(
               title: const Text('Screen being recorded'),

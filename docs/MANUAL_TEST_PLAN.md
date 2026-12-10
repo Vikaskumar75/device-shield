@@ -101,3 +101,22 @@ phone:
    developer options row is `clear`.
 2. Turn on developer options and wireless debugging. **Pass:** the row lists
    `developer_options_enabled` and `wireless_debugging_enabled`.
+
+## 5. Overlay protection (Android)
+
+Observed on the Android 17 emulator (API 37), 2026-12-10, with a test app
+that draws a full-screen, non-touchable `TYPE_APPLICATION_OVERLAY` window
+(`SYSTEM_ALERT_WINDOW` granted with `adb shell appops`), and the example app
+from a release APK:
+
+| Scenario | Result |
+|---|---|
+| Overlay at 50% opacity, protection off, tap | ✓ `obscuredTouches` fired for each tap and swipe |
+| Protection on | ✓ `applied`; the overlay was force-hidden (`dumpsys window`: `isOnScreen=false`); a tap fired nothing |
+| Protection off again | ✓ overlay back on screen; a tap fired `obscuredTouches` again |
+| Overlay fully opaque, protection off, tap | No event: Android 12+ blocks the tap before the app sees it |
+
+Not yet observed: `filterTouchesWhenObscured` dropping taps on its own, which
+needs Android 11 or older (below API 31 the overlay isn't hidden). Run the
+same scenarios on an API 30 emulator: with protection on, the overlay stays
+visible, `obscuredTouches` still fires, and the tapped button doesn't respond.

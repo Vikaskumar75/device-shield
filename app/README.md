@@ -62,6 +62,7 @@
 | Screen recording detection | — | ✅ |
 | Screenshot protection | ✅ | Experimental |
 | App-switcher protection | ✅ | ✅ |
+| Overlay (tapjacking) protection | ✅ | — |
 
 **Requirements:** Flutter 3.44.8+, Android API 21+, iOS 15.0+.
 

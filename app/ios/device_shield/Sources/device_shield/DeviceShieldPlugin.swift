@@ -115,6 +115,9 @@ public class DeviceShieldPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
       let enabled = (call.arguments as? [String: Any])?["enabled"] as? Bool ?? false
       let applied = enabled ? AppSwitcherProtection.enable() : AppSwitcherProtection.disable()
       result(["applied": applied])
+    case "setOverlayProtection":
+      // iOS doesn't let other apps draw over yours.
+      result(["applied": false, "supported": false])
     default:
       // Bridge transport is registered; most detector/security method
       // handlers don't exist yet — that is out of scope until each one's

@@ -307,5 +307,14 @@ void main() {
         false,
       ]);
     });
+
+    test('obscured touches fire only for obscured-touch events', () async {
+      pushEvents([
+        {'callback': 'onScreenshotTaken', 'data': <String, Object?>{}},
+        {'callback': 'onObscuredTouch', 'data': <String, Object?>{}},
+      ]);
+
+      expect(await DeviceShield.obscuredTouches.take(1).length, 1);
+    });
   });
 }

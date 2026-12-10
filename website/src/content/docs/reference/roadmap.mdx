@@ -22,7 +22,6 @@ and screen-recording detection; screenshot and app-switcher protection. See
 |---|---|---|
 | **Runtime hook detection** | Android, iOS | Detect instrumentation frameworks such as Frida, Xposed and Substrate. An ongoing arms race: expect it to raise the cost of attacks, not stop them. |
 | **App integrity** | Android, iOS | Wraps [Play Integrity](https://developer.android.com/google/play/integrity) and [App Attest](https://developer.apple.com/documentation/devicecheck). The SDK obtains the token, and **your server must verify it**. |
-| **Overlay detection** | Android | Detect windows drawn over your app, which can be used for tapjacking. |
 | **Screen-recording detection on Android** | Android 15+ | Uses the platform's screen-recording callback (API 35). |
 | **Improved iOS mock location** | iOS 15+ | Uses Apple's `isSimulatedBySoftware` flag on real location updates. |
 

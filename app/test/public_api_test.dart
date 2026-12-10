@@ -42,7 +42,11 @@ void main() {
       DeviceShield.isScreenRecorded,
       DeviceShield.setScreenshotProtection,
       DeviceShield.setAppSwitcherProtection,
+      DeviceShield.setOverlayProtection,
+      () => DeviceShield.obscuredTouches,
     ];
     expect(entryPoints, hasLength(10));
+
+    expect(entryPoints, hasLength(11));
   });
 }
