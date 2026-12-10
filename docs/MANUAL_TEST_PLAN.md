@@ -180,3 +180,13 @@ app:
 Not yet observed: Universal Clipboard staying off a paired Mac (needs a
 physical iPhone signed in to the same Apple Account), and the iOS expiry while
 the app is suspended.
+
+## 9. Secure storage
+
+Observed 2026-12-10 with the integration test (write, replace, delete,
+deleteAll, a non-ASCII value): ✓ Android 17 emulator (API 37), ✓ iOS 26.5
+Simulator.
+
+Not yet observed: the `unreadable` path after the Keystore key is lost,
+Android 6–8 devices, the iOS `locked` state (needs a passcode-locked device
+after restart), and whether values survive an app update.

@@ -130,11 +130,31 @@ public class DeviceShieldPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
     case "setOverlayProtection":
       // iOS doesn't let other apps draw over yours.
       result(["applied": false, "supported": false])
+    case "secureStorageRead", "secureStorageWrite", "secureStorageDelete", "secureStorageDeleteAll":
+      handleSecureStorage(call, result: result)
     default:
       // Bridge transport is registered; most detector/security method
       // handlers don't exist yet — that is out of scope until each one's
       // own milestone lands.
       result(FlutterMethodNotImplemented)
+    }
+  }
+
+  // Keychain calls can block, so they run off the main thread; FlutterResult
+  // must be called on it.
+  private func handleSecureStorage(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    let arguments = call.arguments as? [String: Any]
+    let key = arguments?["key"] as? String ?? ""
+    let value = arguments?["value"] as? String ?? ""
+    DispatchQueue.global(qos: .userInitiated).async {
+      let response: [String: Any]
+      switch call.method {
+      case "secureStorageRead": response = SecureStorage.read(key: key)
+      case "secureStorageWrite": response = SecureStorage.write(key: key, value: value)
+      case "secureStorageDelete": response = SecureStorage.delete(key: key)
+      default: response = SecureStorage.deleteAll()
+      }
+      DispatchQueue.main.async { result(response) }
     }
   }
 

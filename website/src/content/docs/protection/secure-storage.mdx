@@ -1,0 +1,62 @@
+---
+title: Secure storage
+description: Store tokens and other secrets encrypted with the Android Keystore and the iOS Keychain.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Store small secrets, such as refresh tokens, encrypted on the device:
+
+```dart
+const storage = DeviceShield.secureStorage;
+
+await storage.write('refresh_token', token);
+final token = await storage.read('refresh_token'); // null if none
+await storage.delete('refresh_token');
+await storage.deleteAll(); // everything this SDK stored
+```
+
+Values are strings. Store other data as JSON or base64.
+
+## Android
+
+- Each value is encrypted with AES-256-GCM under a key that's created in, and
+  never leaves, the Android Keystore. The key name is authenticated with the
+  value, so a value moved to another key fails to decrypt.
+- Values are files in the app's no-backup directory, named by a hash of the
+  key, so key names aren't readable on disk either.
+- Needs Android 6.0 (API 23) or later. Below that, every call throws
+  `SecureStorageException` with `SecureStorageError.unsupported`.
+
+## iOS
+
+- Values are Keychain items, readable after the device's first unlock since
+  restart (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`).
+- They stay on this device and aren't restored to another one from a backup.
+
+<Aside type="caution">
+  On iOS, Keychain items **survive an app uninstall**. If a reinstalled app
+  should start clean, call `deleteAll()` on first launch, for example by
+  keeping a "has launched" flag in regular preferences.
+</Aside>
+
+## Errors
+
+Every method throws `SecureStorageException` when the platform fails. Its
+`error` is one of:
+
+| Error | Meaning |
+|---|---|
+| `unsupported` | No secure storage here (Android 5.x, or a platform without the plugin) |
+| `unreadable` | A value exists but can't be decrypted, for example after the Keystore key was lost. Delete it and write it again |
+| `locked` | iOS: the device hasn't been unlocked since it started |
+| `failed` | Any other platform failure; `message` has the detail |
+
+## Limitations
+
+- On a rooted or jailbroken device, an attacker running code inside your app
+  can read values after your app decrypts them. Combine it with
+  [root](../../detection/root/), [jailbreak](../../detection/jailbreak/) and
+  [debugger](../../detection/debugger/) checks.
+- Values aren't bound to biometrics or the device passcode.
+- Meant for small secrets, not files or large data.

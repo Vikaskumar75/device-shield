@@ -16,6 +16,7 @@ import com.geekyants.device_shield.detection.ScreenshotDetector
 import com.geekyants.device_shield.protection.OverlayProtection
 import com.geekyants.device_shield.protection.ScreenCaptureProtection
 import com.geekyants.device_shield.protection.SensitiveClipboard
+import com.geekyants.device_shield.storage.SecureStorage
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -80,6 +81,8 @@ class DeviceShieldPlugin internal constructor(
     // (FLAG_DEBUGGABLE) — captured here, the same lifecycle-bound pattern
     // already used for the three channel fields above.
     private lateinit var applicationContext: Context
+
+    private val secureStorage by lazy { SecureStorage(applicationContext) }
 
     // Screenshot & Screen Recording Protection: null whenever no Activity
     // is currently attached (before onAttachedToActivity, during a
@@ -159,6 +162,7 @@ class DeviceShieldPlugin internal constructor(
             "setAppSwitcherProtection" -> setProtection(call, result) { appSwitcherProtection = it }
 
             "setOverlayProtection" -> setOverlayProtection(call, result)
+            in SECURE_STORAGE_METHODS -> respondInBackground(result) { handleSecureStorage(call) }
 
             else -> {
                 // Bridge transport is registered; most detector/security
@@ -187,6 +191,16 @@ class DeviceShieldPlugin internal constructor(
             } catch (error: Exception) {
                 mainThread.execute { result.error("CHECK_FAILED", error.message, null) }
             }
+        }
+    }
+
+    private fun handleSecureStorage(call: MethodCall): Map<String, Any?> {
+        val key = call.argument<String>("key") ?: ""
+        return when (call.method) {
+            "secureStorageRead" -> secureStorage.read(key)
+            "secureStorageWrite" -> secureStorage.write(key, call.argument<String>("value") ?: "")
+            "secureStorageDelete" -> secureStorage.delete(key)
+            else -> secureStorage.deleteAll()
         }
     }
 
@@ -314,6 +328,13 @@ class DeviceShieldPlugin internal constructor(
     }
 
     private companion object {
+        val SECURE_STORAGE_METHODS = setOf(
+            "secureStorageRead",
+            "secureStorageWrite",
+            "secureStorageDelete",
+            "secureStorageDeleteAll"
+        )
+
         /**
          * One thread for the whole process, so checks run one at a time:
          * `MockLocationDetector` keeps the previous fix in memory. It's a
