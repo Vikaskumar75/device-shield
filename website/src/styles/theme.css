@@ -1,49 +1,332 @@
-/* Brand tokens layered on Starlight's theme variables, so the custom
-   landing page and the docs share one palette in both colour schemes. */
+/* device_shield theme.
+   Brand tokens are layered on Starlight's theme variables, so the landing
+   page and the docs share one palette in both colour schemes. The rules
+   below restyle Starlight's own markup; no Starlight component is replaced. */
+
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* ---------- Tokens: dark (default) ---------- */
 
 :root {
-  --sl-color-accent-low: #06302c;
-  --sl-color-accent: #14b8a6;
-  --sl-color-accent-high: #99f6e4;
-  --sl-color-white: #ffffff;
-  --sl-color-gray-1: #eceef2;
-  --sl-color-gray-2: #c0c2c7;
-  --sl-color-gray-3: #888b96;
-  --sl-color-gray-4: #545861;
-  --sl-color-gray-5: #353841;
-  --sl-color-gray-6: #24272f;
-  --sl-color-black: #0f1115;
+  --sl-font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sl-font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sl-content-width: 48rem;
+  --sl-nav-height: 3.75rem;
 
-  --ds-surface: #15181e;
-  --ds-surface-raised: #1b1f26;
-  --ds-border: #2a2e37;
+  --sl-color-accent-low: #072a29;
+  --sl-color-accent: #2dd4bf;
+  --sl-color-accent-high: #a7f3e6;
+  --sl-color-white: #f4f6fa;
+  --sl-color-gray-1: #e3e6ee;
+  --sl-color-gray-2: #b7bcc9;
+  --sl-color-gray-3: #8a90a0;
+  --sl-color-gray-4: #5a6070;
+  --sl-color-gray-5: #2c313d;
+  --sl-color-gray-6: #171b24;
+  --sl-color-black: #0b0e14;
+  --sl-color-bg-nav: rgba(11, 14, 20, 0.72);
+  --sl-color-bg-sidebar: #0b0e14;
+  --sl-color-hairline-light: #1e232e;
+  --sl-color-hairline: #1a1e28;
+  --sl-color-hairline-shade: #07090d;
+
+  --ds-surface: #10141c;
+  --ds-surface-raised: #151a24;
+  --ds-border: #222836;
+  --ds-border-strong: #313849;
   --ds-ok: #34d399;
   --ds-warn: #fbbf24;
-  --ds-muted: #888b96;
-  --ds-code-bg: #0b0d11;
-  --ds-glow: rgba(20, 184, 166, 0.18);
+  --ds-muted: #8a90a0;
+  --ds-code-bg: #0a0d13;
+  --ds-glow: rgba(45, 212, 191, 0.16);
+  --ds-glow-2: rgba(56, 189, 248, 0.12);
+  --ds-gradient: linear-gradient(120deg, #2dd4bf 0%, #38bdf8 55%, #818cf8 100%);
+  --ds-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6);
 }
 
+/* ---------- Tokens: light ---------- */
+
 :root[data-theme='light'] {
-  --sl-color-accent-low: #ccfbf1;
-  --sl-color-accent: #0f766e;
-  --sl-color-accent-high: #134e4a;
-  --sl-color-white: #0f1115;
-  --sl-color-gray-1: #24272f;
-  --sl-color-gray-2: #353841;
-  --sl-color-gray-3: #545861;
-  --sl-color-gray-4: #888b96;
-  --sl-color-gray-5: #c0c2c7;
-  --sl-color-gray-6: #eceef2;
-  --sl-color-gray-7: #f6f7f9;
+  --sl-color-accent-low: #d5f7f0;
+  --sl-color-accent: #0d9488;
+  --sl-color-accent-high: #0b4f4a;
+  --sl-color-white: #0b0e14;
+  --sl-color-gray-1: #1c212b;
+  --sl-color-gray-2: #3a4150;
+  --sl-color-gray-3: #5d6474;
+  --sl-color-gray-4: #8a90a0;
+  --sl-color-gray-5: #d5d9e2;
+  --sl-color-gray-6: #eef0f4;
+  --sl-color-gray-7: #f7f8fa;
   --sl-color-black: #ffffff;
+  --sl-color-bg-nav: rgba(255, 255, 255, 0.78);
+  --sl-color-bg-sidebar: #fbfcfd;
+  --sl-color-hairline-light: #eceef3;
+  --sl-color-hairline: #e6e8ee;
+  --sl-color-hairline-shade: #d5d9e2;
 
   --ds-surface: #ffffff;
   --ds-surface-raised: #f6f7f9;
-  --ds-border: #e2e4e9;
+  --ds-border: #e3e6ec;
+  --ds-border-strong: #cfd4dd;
   --ds-ok: #047857;
   --ds-warn: #b45309;
-  --ds-muted: #545861;
-  --ds-code-bg: #ffffff;
-  --ds-glow: rgba(15, 118, 110, 0.12);
+  --ds-muted: #5d6474;
+  --ds-code-bg: #fbfcfd;
+  --ds-glow: rgba(13, 148, 136, 0.12);
+  --ds-glow-2: rgba(14, 165, 233, 0.1);
+  --ds-gradient: linear-gradient(120deg, #0d9488 0%, #0284c7 55%, #4f46e5 100%);
+  --ds-shadow: 0 24px 48px -28px rgba(15, 23, 42, 0.25);
+}
+
+/* ---------- Base ---------- */
+
+body {
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--sl-color-accent) 30%, transparent);
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+}
+
+.site-title {
+  gap: 0.6rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--sl-color-white);
+}
+.site-title img {
+  height: 1.75rem;
+  width: auto;
+}
+
+site-search button[data-open-modal] {
+  border-radius: 10px;
+  border-color: var(--ds-border);
+  background: var(--ds-surface);
+}
+site-search button[data-open-modal]:hover {
+  border-color: var(--ds-border-strong);
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar-content .group-label .large {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+
+.sidebar-content a {
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--sl-color-gray-2);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.sidebar-content a:hover {
+  color: var(--sl-color-white);
+  background: var(--ds-surface-raised);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  color: var(--sl-color-accent-high);
+  background: var(--sl-color-accent-low);
+  font-weight: 600;
+}
+:root[data-theme='light'] .sidebar-content a[aria-current='page'] {
+  color: var(--sl-color-accent-high);
+}
+
+/* ---------- Content ---------- */
+
+.content-panel h1#_top {
+  font-size: clamp(2rem, 3.6vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.sl-markdown-content {
+  line-height: 1.72;
+}
+
+.sl-markdown-content :is(h2, h3, h4):not(:where(.not-content *)) {
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  font-size: 1.55rem;
+}
+.sl-markdown-content h3:not(:where(.not-content *)) {
+  font-size: 1.2rem;
+}
+
+/* Inline code */
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
+  padding: 0.12em 0.4em;
+  border: 1px solid var(--ds-border);
+  border-radius: 6px;
+  background: var(--ds-surface-raised);
+  font-size: 0.86em;
+  color: var(--sl-color-gray-1);
+}
+/* Code in headings reads as part of the heading, not as a chip. */
+.sl-markdown-content :is(h1, h2, h3, h4) code:not(:where(.not-content *)) {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.9em;
+  color: inherit;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--sl-color-accent-high);
+  text-decoration-color: color-mix(in srgb, var(--sl-color-accent) 45%, transparent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+:root[data-theme='light'] .sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--sl-color-accent);
+}
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  text-decoration-color: currentColor;
+}
+
+/* Tables */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--ds-border);
+  vertical-align: top;
+}
+.sl-markdown-content th:not(:where(.not-content *)) {
+  background: var(--ds-surface-raised);
+  color: var(--sl-color-gray-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sl-markdown-content tr:last-child td:not(:where(.not-content *)) {
+  border-bottom: 0;
+}
+
+/* Asides */
+.starlight-aside {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--sl-color-asides-border) 35%, transparent);
+  border-inline-start: 3px solid var(--sl-color-asides-border);
+}
+
+/* Tips use the brand accent instead of Starlight's purple. */
+.starlight-aside--tip {
+  --sl-color-asides-text-accent: var(--sl-color-accent-high);
+  --sl-color-asides-border: var(--sl-color-accent);
+  background-color: color-mix(in srgb, var(--sl-color-accent-low) 70%, transparent);
+}
+:root[data-theme='light'] .starlight-aside--tip {
+  --sl-color-asides-text-accent: var(--sl-color-accent);
+}
+
+/* Code blocks (Expressive Code) */
+.expressive-code .frame {
+  box-shadow: none !important;
+}
+.expressive-code .frame pre {
+  border-color: var(--ds-border) !important;
+  border-radius: 12px;
+}
+.expressive-code .frame.has-title pre,
+.expressive-code .frame.is-terminal pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.expressive-code .frame .header {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+/* Cards */
+.sl-link-card {
+  border-radius: 12px;
+  border-color: var(--ds-border);
+  background: var(--ds-surface);
+  box-shadow: none;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+.sl-link-card:hover {
+  border-color: var(--sl-color-accent);
+  background: var(--ds-surface);
+  transform: translateY(-1px);
+}
+
+/* Steps */
+.sl-steps > li::before {
+  background: var(--sl-color-accent-low) !important;
+  color: var(--sl-color-accent-high) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-color-accent) 40%, transparent);
+  font-weight: 600;
+}
+
+/* Table of contents */
+starlight-toc h2,
+mobile-starlight-toc h2 {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+starlight-toc a[aria-current='true'],
+starlight-toc a[aria-current='true']:hover {
+  color: var(--sl-color-accent-high);
+  font-weight: 500;
+}
+:root[data-theme='light'] starlight-toc a[aria-current='true'] {
+  color: var(--sl-color-accent);
+}
+
+/* Pagination */
+.pagination-links a {
+  border-radius: 12px;
+  border-color: var(--ds-border);
+  box-shadow: none;
+}
+.pagination-links a:hover {
+  border-color: var(--sl-color-accent);
+}
+
+/* Changelog page: app/CHANGELOG.md is rendered as-is, so drop its own
+   top-level heading under the page title. */
+.changelog > h1:first-child {
+  display: none;
 }

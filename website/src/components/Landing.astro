@@ -85,7 +85,7 @@ interface Upcoming {
   platforms: string;
 }
 
-// Planned, not built. Keep in sync with src/content/docs/reference/roadmap.mdx.
+// Planned, not built or scheduled. Keep in sync with src/content/docs/reference/roadmap.mdx.
 const upcoming: Upcoming[] = [
   {
     title: 'Runtime hook detection',
@@ -115,6 +115,12 @@ const supportLabel: Record<Support, string> = {
   no: 'Not available',
 };
 
+const rule = [
+  { strength: 'Strong', need: 'One is enough', bars: 3, example: 'su_binary_path' },
+  { strength: 'Medium', need: 'Two are needed', bars: 2, example: 'superuser_apps_installed' },
+  { strength: 'Weak', need: 'Never decides alone', bars: 1, example: 'debuggable_flag' },
+];
+
 const facts = [
   { value: 'Android & iOS', label: 'one Dart API' },
   { value: 'No network', label: 'nothing leaves the device' },
@@ -143,42 +149,79 @@ const honesty = [
 
 <div class="landing not-content">
   <section class="hero">
-    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-grid"></div>
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+    </div>
     <div class="hero-copy">
-      <a class="eyebrow" href={link('introduction/#project-status')}>
-        <span class="dot"></span> Pre-release · Android &amp; iOS
+      <a class="eyebrow" href={link('reference/changelog/')}>
+        <span class="tag">New</span>
+        <span>0.1.0 is on pub.dev</span>
+        <span class="arrow" aria-hidden="true">→</span>
       </a>
-      <h1>Know when your Flutter app is running somewhere it shouldn’t.</h1>
+      <h1>
+        Know when your Flutter app is running somewhere it <span class="grad">shouldn’t.</span>
+      </h1>
       <p class="lede">
-        <code>device_shield</code> gives you root, jailbreak, emulator, debugger and mock-location
-        signals from one package, and tells you plainly when a check can’t run.
+        Root, jailbreak, emulator, debugger and mock-location detection for Android and iOS, with
+        the evidence behind every answer. Plus screenshot and app-switcher protection.
       </p>
       <div class="actions">
-        <a class="btn primary" href={link('installation/')}>Get started</a>
+        <a class="btn primary" href={link('installation/')}>
+          Get started
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
+            ><path
+              d="M3 8h10M9 4l4 4-4 4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path></svg
+          >
+        </a>
         <a class="btn ghost" href={repo}>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"
             ><path
               fill="currentColor"
               d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"
             ></path></svg
           >
-          GitHub
+          View on GitHub
         </a>
       </div>
-      <p class="install"><span>$</span> flutter pub add device_shield <em>0.1.0 coming soon</em></p>
+      <div class="install">
+        <code><span class="prompt">$</span> flutter pub add device_shield</code>
+        <button type="button" class="copy" data-copy="flutter pub add device_shield" aria-label="Copy install command">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
+            ><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"
+            ></rect><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg
+          >
+        </button>
+      </div>
     </div>
+
     <div class="hero-code">
       <div class="window">
-        <div class="window-bar"><span></span><span></span><span></span><b>main.dart</b></div>
-        <Code code={heroCode} lang="dart" frame="none" />
-      </div>
-      <div class="result">
-        <div class="result-row"><span>check</span><code>root</code></div>
-        <div class="result-row"><span>status</span><code class="warn">detected</code></div>
-        <div class="result-row">
-          <span>signals</span><code>su_binary_path · strong</code>
+        <div class="window-bar">
+          <span></span><span></span><span></span>
+          <b>lib/main.dart</b>
         </div>
-        <div class="result-row"><span></span><code>busybox_present · weak</code></div>
+        <Code code={heroCode} lang="dart" frame="none" />
+        <div class="output" aria-label="Example result">
+          <div class="output-head">
+            <span class="live"></span> CheckResult
+          </div>
+          <dl>
+            <dt>type</dt><dd>root</dd>
+            <dt>status</dt><dd class="warn">detected</dd>
+            <dt>signals</dt>
+            <dd>
+              <span class="sig strong">su_binary_path<i>strong</i></span>
+              <span class="sig weak">busybox_present<i>weak</i></span>
+            </dd>
+          </dl>
+        </div>
       </div>
     </div>
   </section>
@@ -199,8 +242,9 @@ const honesty = [
       <p class="kicker">What it checks</p>
       <h2>The runtime checks security reviews ask for, in one package.</h2>
       <p>
-        Pre-release: Android behaviour has not yet been verified on a physical device. See{' '}
-        <a href={link('reference/platform-support/')}>platform support</a> for what has been tested.
+        One Dart API over native Kotlin and Swift. Every check and Android protection has run on the
+        Android 17 emulator, and every check on the iOS 26.5 Simulator.{' '}
+        <a href={link('reference/platform-support/')}>See what’s been verified where.</a>
       </p>
     </header>
     <div class="features">
@@ -226,25 +270,31 @@ const honesty = [
     </div>
   </section>
 
-  <section class="section">
-    <header class="section-head">
-      <p class="kicker">Coming soon</p>
-      <h2>What we're building next.</h2>
+  <section class="section rule-section">
+    <div class="rule-copy">
+      <p class="kicker">Evidence, weighted</p>
+      <h2>Not a boolean. A verdict you can audit.</h2>
       <p>
-        Planned, not yet available. Order and timing can change. Follow the{' '}
-        <a href={link('reference/roadmap/')}>roadmap</a> for status.
+        Each check reports the signals that fired and how much each one counts. A check is
+        detected on one strong signal or two medium ones. Weak signals, common on custom ROMs,
+        emulators and debug builds, are reported but never decide on their own.
       </p>
-    </header>
-    <div class="upcoming">
+      <a class="text-link" href={link('concepts/detection-results/')}>How results are decided →</a>
+    </div>
+    <div class="rule">
       {
-        upcoming.map((u) => (
-          <div class="upcoming-card">
-            <div class="upcoming-top">
-              <span class="pill">Planned</span>
-              <span class="upcoming-platforms">{u.platforms}</span>
+        rule.map((r) => (
+          <div class="rule-row">
+            <div class="meter" aria-hidden="true">
+              {[1, 2, 3].map((n) => (
+                <span class={n <= r.bars ? 'on' : ''} />
+              ))}
             </div>
-            <h3>{u.title}</h3>
-            <p>{u.body}</p>
+            <div class="rule-text">
+              <strong>{r.strength}</strong>
+              <code>{r.example}</code>
+            </div>
+            <span class="need">{r.need}</span>
           </div>
         ))
       }
@@ -292,120 +342,197 @@ const honesty = [
     </ul>
   </section>
 
+  <section class="section">
+    <header class="section-head">
+      <p class="kicker">Roadmap</p>
+      <h2>What could come next.</h2>
+      <p>
+        Planned, not built, and not scheduled. See the <a href={link('reference/roadmap/')}>roadmap</a>{' '}
+        for details, or open an issue to make the case for one.
+      </p>
+    </header>
+    <div class="upcoming">
+      {
+        upcoming.map((u) => (
+          <div class="upcoming-card">
+            <div class="upcoming-top">
+              <span class="pill">Planned</span>
+              <span class="upcoming-platforms">{u.platforms}</span>
+            </div>
+            <h3>{u.title}</h3>
+            <p>{u.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
   <section class="cta">
-    <h2>Start with the docs.</h2>
-    <p>Installation, platform setup, and what every signal means.</p>
+    <div class="cta-glow" aria-hidden="true"></div>
+    <h2>Ship your first check in five minutes.</h2>
+    <p>Install the package, run <code>DeviceShield.check()</code>, and read what came back.</p>
     <div class="actions">
-      <a class="btn primary" href={link('introduction/')}>Read the docs</a>
-      <a class="btn ghost" href={link('reference/platform-support/')}>Platform support</a>
+      <a class="btn primary" href={link('quick-start/')}>Quick start</a>
+      <a class="btn ghost" href={link('reference/api/')}>API reference</a>
     </div>
   </section>
 </div>
 
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.landing [data-copy]')) {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        button.classList.add('copied');
+        setTimeout(() => button.classList.remove('copied'), 1500);
+      } catch {
+        // Clipboard unavailable (insecure context); the command stays selectable.
+      }
+    });
+  }
+</script>
+
 <style is:global>
-  /* The splash template renders the page title above custom content; the
-     hero below has its own heading. */
-  .content-panel h1#_top {
+  /* The splash template renders the page title in its own panel above the
+     custom content; the hero below has its own heading. */
+  .content-panel:has(h1#_top) {
     display: none;
   }
 </style>
 
 <style>
   .landing {
-    --radius: 14px;
+    --radius: 16px;
     /* The hero background extends past the content column; clip it here so
        it never widens the page. `clip` (unlike `hidden`) leaves vertical
        overflow visible and creates no scroll container. */
     overflow-x: clip;
     display: flex;
     flex-direction: column;
-    gap: 6rem;
-    padding-block: 2rem 4rem;
+    gap: 7rem;
+    padding-block: 2.5rem 4rem;
   }
 
-  /* Hero */
+  /* ---------- Hero ---------- */
   .hero {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: 3.5rem;
+    gap: 4rem;
     align-items: center;
+    padding-top: 1.5rem;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: -8rem -50vw -4rem;
+    z-index: -1;
+    pointer-events: none;
   }
   .hero-grid {
     position: absolute;
-    inset: -6rem -50vw -2rem;
-    z-index: -1;
+    inset: 0;
     background:
-      radial-gradient(40rem 22rem at 70% 35%, var(--ds-glow), transparent 70%),
-      linear-gradient(var(--ds-border) 1px, transparent 1px) 0 0 / 44px 44px,
-      linear-gradient(90deg, var(--ds-border) 1px, transparent 1px) 0 0 / 44px 44px;
-    mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 20%, transparent 75%);
-    opacity: 0.55;
+      linear-gradient(var(--ds-border) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, var(--ds-border) 1px, transparent 1px) 0 0 / 48px 48px;
+    mask-image: radial-gradient(ellipse 55% 65% at 50% 35%, #000 15%, transparent 75%);
+    opacity: 0.5;
   }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+  }
+  .orb-a {
+    width: 34rem;
+    height: 26rem;
+    left: 50%;
+    top: 8%;
+    background: var(--ds-glow);
+  }
+  .orb-b {
+    width: 28rem;
+    height: 22rem;
+    left: 62%;
+    top: 30%;
+    background: var(--ds-glow-2);
+  }
+
   .eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.3rem 0.8rem;
+    gap: 0.6rem;
+    padding: 0.25rem 0.8rem 0.25rem 0.3rem;
     border: 1px solid var(--ds-border);
     border-radius: 999px;
-    background: var(--ds-surface);
+    background: color-mix(in srgb, var(--ds-surface) 80%, transparent);
+    backdrop-filter: blur(6px);
     color: var(--sl-color-gray-2);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 500;
     text-decoration: none;
+    transition: border-color 0.15s ease;
   }
   .eyebrow:hover {
     border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
   }
-  .dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: var(--ds-warn);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-warn) 25%, transparent);
+  .eyebrow .tag {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    font-size: 0.72rem;
+    font-weight: 650;
   }
+  .eyebrow .arrow {
+    color: var(--ds-muted);
+    transition: transform 0.15s ease;
+  }
+  .eyebrow:hover .arrow {
+    transform: translateX(2px);
+  }
+
   h1 {
-    margin: 1.25rem 0 1rem;
-    font-size: clamp(2.3rem, 4.6vw, 3.6rem);
-    line-height: 1.05;
-    letter-spacing: -0.035em;
-    font-weight: 700;
+    margin: 1.5rem 0 1.25rem;
+    font-size: clamp(2.4rem, 4.4vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    font-weight: 750;
     color: var(--sl-color-white);
     text-wrap: balance;
   }
+  .grad {
+    background: var(--ds-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
   .lede {
     margin: 0;
-    max-width: 34rem;
+    max-width: 33rem;
     font-size: 1.15rem;
-    line-height: 1.6;
+    line-height: 1.65;
     color: var(--sl-color-gray-2);
   }
-  .lede code,
-  .model code {
-    font-size: 0.92em;
-    padding: 0.1em 0.35em;
-    border-radius: 6px;
-    background: var(--sl-color-accent-low);
-    color: var(--sl-color-accent-high);
-  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 2rem;
+    margin-top: 2.25rem;
   }
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.7rem 1.3rem;
-    border-radius: 10px;
+    gap: 0.55rem;
+    padding: 0.75rem 1.35rem;
+    border-radius: 12px;
     font-weight: 600;
     font-size: 0.95rem;
     text-decoration: none;
     transition:
       transform 0.15s ease,
+      box-shadow 0.15s ease,
       background-color 0.15s ease,
       border-color 0.15s ease;
   }
@@ -414,72 +541,105 @@ const honesty = [
   }
   .btn.primary {
     background: var(--sl-color-accent);
-    color: var(--sl-color-black);
+    color: #04201d;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--sl-color-accent) 60%, transparent),
+      0 10px 30px -10px color-mix(in srgb, var(--sl-color-accent) 70%, transparent);
   }
   :root[data-theme='light'] .btn.primary {
     color: #fff;
   }
   .btn.primary:hover {
-    background: var(--sl-color-accent-high);
-  }
-  :root[data-theme='light'] .btn.primary:hover {
-    background: var(--sl-color-accent-high);
+    box-shadow:
+      0 0 0 1px var(--sl-color-accent),
+      0 14px 36px -10px color-mix(in srgb, var(--sl-color-accent) 85%, transparent);
   }
   .btn.ghost {
-    border: 1px solid var(--ds-border);
-    background: var(--ds-surface);
+    border: 1px solid var(--ds-border-strong);
+    background: color-mix(in srgb, var(--ds-surface) 80%, transparent);
     color: var(--sl-color-white);
   }
   .btn.ghost:hover {
     border-color: var(--sl-color-gray-3);
   }
+
   .install {
-    margin: 1.5rem 0 0;
-    font-family: var(--sl-font-mono);
-    font-size: 0.85rem;
-    color: var(--sl-color-gray-3);
-  }
-  .install span {
-    color: var(--sl-color-accent);
-    margin-right: 0.4rem;
-  }
-  .install em {
-    margin-left: 0.6rem;
-    font-style: normal;
-    font-family: var(--sl-font);
-    font-size: 0.72rem;
-    padding: 0.1rem 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding: 0.35rem 0.35rem 0.35rem 0.9rem;
     border: 1px solid var(--ds-border);
-    border-radius: 999px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ds-code-bg) 85%, transparent);
+  }
+  .install code {
+    font-family: var(--sl-font-mono);
+    font-size: 0.84rem;
+    color: var(--sl-color-gray-1);
+  }
+  .install .prompt {
+    color: var(--sl-color-accent);
+    margin-right: 0.35rem;
+    user-select: none;
+  }
+  .copy {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ds-muted);
+    cursor: pointer;
+  }
+  .copy:hover {
+    background: var(--ds-surface-raised);
+    color: var(--sl-color-white);
+  }
+  .copy.copied {
+    color: var(--ds-ok);
   }
 
+  /* Code window */
   .hero-code {
     position: relative;
   }
   .window {
-    border: 1px solid var(--ds-border);
+    position: relative;
     border-radius: var(--radius);
     background: var(--ds-code-bg);
+    border: 1px solid var(--ds-border);
     overflow: hidden;
     box-shadow:
-      0 30px 60px -20px rgba(0, 0, 0, 0.45),
+      var(--ds-shadow),
       0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  }
+  .window::before {
+    /* Gradient hairline along the top edge */
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--ds-gradient);
+    opacity: 0.7;
   }
   .window-bar {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.7rem 0.9rem;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--ds-border);
   }
   .window-bar span {
     width: 0.65rem;
     height: 0.65rem;
     border-radius: 50%;
-    background: var(--ds-border);
+    background: var(--ds-border-strong);
   }
   .window-bar b {
-    margin-left: 0.6rem;
+    margin-left: 0.75rem;
     font: 500 0.75rem var(--sl-font-mono);
     color: var(--ds-muted);
   }
@@ -489,134 +649,191 @@ const honesty = [
   .window :global(.expressive-code pre) {
     border: 0 !important;
     background: transparent !important;
+    padding-block: 0.5rem;
   }
-  .result {
-    position: relative;
-    margin: -1.5rem -1rem 0 auto;
-    width: min(21rem, 90%);
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--ds-border);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--ds-surface) 92%, transparent);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 20px 40px -18px rgba(0, 0, 0, 0.5);
+  .output {
+    border-top: 1px dashed var(--ds-border);
+    padding: 0.9rem 1.25rem 1.1rem;
     font-family: var(--sl-font-mono);
-    font-size: 0.75rem;
+    font-size: 0.78rem;
+    background: color-mix(in srgb, var(--ds-surface) 70%, transparent);
   }
-  .result-row {
+  .output-head {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.2rem 0;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+    color: var(--ds-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
-  .result-row span {
+  .live {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--ds-ok);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-ok) 25%, transparent);
+  }
+  .output dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem 1.25rem;
+    margin: 0;
+  }
+  .output dt {
     color: var(--ds-muted);
   }
-  .result-row code {
+  .output dd {
+    margin: 0;
     color: var(--sl-color-white);
-    text-align: right;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
-  .result-row code.warn {
+  .output dd.warn {
     color: var(--ds-warn);
   }
+  .sig {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.1rem 0.25rem 0.1rem 0.5rem;
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+  }
+  .sig i {
+    font-style: normal;
+    font-size: 0.68rem;
+    padding: 0 0.35rem;
+    border-radius: 4px;
+  }
+  .sig.strong i {
+    color: var(--ds-warn);
+    background: color-mix(in srgb, var(--ds-warn) 14%, transparent);
+  }
+  .sig.weak i {
+    color: var(--ds-muted);
+    background: var(--ds-surface-raised);
+  }
 
-  /* Facts strip */
+  /* ---------- Facts strip ---------- */
   .facts {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    margin-top: -3rem;
     border: 1px solid var(--ds-border);
     border-radius: var(--radius);
-    background: var(--ds-surface);
+    background: color-mix(in srgb, var(--ds-surface) 85%, transparent);
+    backdrop-filter: blur(8px);
   }
   .fact {
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
-    padding: 1.25rem 1.5rem;
+    padding: 1.3rem 1.5rem;
   }
   .fact + .fact {
     border-left: 1px solid var(--ds-border);
   }
   .fact strong {
     color: var(--sl-color-white);
-    font-size: 1.05rem;
+    font-size: 1.02rem;
+    font-weight: 650;
   }
   .fact span {
     color: var(--ds-muted);
     font-size: 0.85rem;
   }
 
-  /* Sections */
+  /* ---------- Sections ---------- */
   .section-head {
-    max-width: 40rem;
-    margin-bottom: 2.5rem;
+    max-width: 42rem;
+    margin-bottom: 2.75rem;
   }
   .kicker {
-    margin: 0 0 0.6rem;
-    color: var(--sl-color-accent);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    display: inline-block;
+    margin: 0 0 0.75rem;
+    background: var(--ds-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
   h2 {
     margin: 0;
-    font-size: clamp(1.6rem, 3vw, 2.25rem);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    font-weight: 700;
     color: var(--sl-color-white);
     text-wrap: balance;
   }
-  .section-head a {
+  .section-head a,
+  .rule-copy a {
     color: var(--sl-color-accent);
   }
-  .section-head p:not(.kicker) {
+  .section-head p:not(.kicker),
+  .rule-copy p:not(.kicker) {
     margin: 1rem 0 0;
     color: var(--sl-color-gray-2);
     font-size: 1.05rem;
-    line-height: 1.6;
+    line-height: 1.65;
   }
   h3 {
     margin: 0;
     font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
     color: var(--sl-color-white);
   }
 
+  /* Features */
   .features {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
   }
   .feature {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    padding: 1.5rem;
+    gap: 0.65rem;
+    padding: 1.6rem;
     border: 1px solid var(--ds-border);
     border-radius: var(--radius);
-    background: var(--ds-surface);
+    background:
+      radial-gradient(18rem 10rem at 0% 0%, color-mix(in srgb, var(--ds-glow) 60%, transparent), transparent 70%),
+      var(--ds-surface);
     color: inherit;
     text-decoration: none;
     transition:
-      border-color 0.15s ease,
-      transform 0.15s ease;
+      border-color 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
   }
   .feature:hover {
-    border-color: var(--sl-color-accent);
-    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--sl-color-accent) 70%, transparent);
+    transform: translateY(-3px);
+    box-shadow: var(--ds-shadow);
   }
   .feature p {
     margin: 0;
     flex: 1;
     color: var(--sl-color-gray-2);
     font-size: 0.92rem;
-    line-height: 1.55;
+    line-height: 1.6;
   }
   .feature-icon {
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0.45rem;
-    border-radius: 10px;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.55rem;
+    margin-bottom: 0.25rem;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 30%, transparent);
     background: var(--sl-color-accent-low);
     fill: none;
     stroke: var(--sl-color-accent-high);
@@ -624,29 +841,218 @@ const honesty = [
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  :root[data-theme='light'] .feature-icon {
+    stroke: var(--sl-color-accent);
+  }
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-top: 0.4rem;
+    margin-top: 0.5rem;
   }
   .chip {
-    padding: 0.15rem 0.55rem;
+    padding: 0.18rem 0.6rem;
     border-radius: 999px;
     border: 1px solid var(--ds-border);
     font-size: 0.72rem;
-    font-weight: 500;
+    font-weight: 550;
     color: var(--ds-muted);
   }
   .chip.yes {
     color: var(--ds-ok);
-    border-color: color-mix(in srgb, var(--ds-ok) 35%, transparent);
+    border-color: color-mix(in srgb, var(--ds-ok) 30%, transparent);
+    background: color-mix(in srgb, var(--ds-ok) 8%, transparent);
   }
   .chip.partial {
     color: var(--ds-warn);
-    border-color: color-mix(in srgb, var(--ds-warn) 35%, transparent);
+    border-color: color-mix(in srgb, var(--ds-warn) 30%, transparent);
+    background: color-mix(in srgb, var(--ds-warn) 8%, transparent);
   }
 
+  /* Detection rule */
+  .rule-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: center;
+  }
+  .text-link {
+    display: inline-block;
+    margin-top: 1.25rem;
+    color: var(--sl-color-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .text-link:hover {
+    text-decoration: underline;
+  }
+  .rule {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .rule-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--ds-border);
+    border-radius: 14px;
+    background: var(--ds-surface);
+  }
+  .meter {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 1.4rem;
+  }
+  .meter span {
+    width: 6px;
+    border-radius: 2px;
+    background: var(--ds-border-strong);
+  }
+  .meter span:nth-child(1) {
+    height: 40%;
+  }
+  .meter span:nth-child(2) {
+    height: 70%;
+  }
+  .meter span:nth-child(3) {
+    height: 100%;
+  }
+  .meter span.on {
+    background: var(--sl-color-accent);
+  }
+  .rule-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .rule-text strong {
+    color: var(--sl-color-white);
+    font-weight: 650;
+  }
+  .rule-text code {
+    padding: 0;
+    background: none;
+    font-size: 0.75rem;
+    color: var(--ds-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .need {
+    font-size: 0.82rem;
+    font-weight: 550;
+    color: var(--sl-color-gray-2);
+    white-space: nowrap;
+  }
+
+  /* Honesty */
+  .honesty {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .honest {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.6rem;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--ds-surface-raised), var(--ds-surface));
+  }
+  .honest code {
+    align-self: flex-start;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    background: var(--sl-color-accent-low);
+    font-size: 0.78rem;
+    color: var(--sl-color-accent-high);
+  }
+  :root[data-theme='light'] .honest code {
+    color: var(--sl-color-accent);
+  }
+  .honest p {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  /* Security model */
+  .model {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    padding: 3rem;
+    border: 1px solid var(--ds-border);
+    border-radius: 22px;
+    background:
+      radial-gradient(28rem 16rem at 100% 0%, var(--ds-glow-2), transparent 70%),
+      var(--ds-surface);
+  }
+  .model p:not(.kicker) {
+    margin: 1rem 0 0;
+    color: var(--sl-color-gray-2);
+    line-height: 1.65;
+  }
+  .lede code,
+  .model code,
+  .cta code {
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    border-radius: 6px;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+  :root[data-theme='light'] :is(.model, .cta) code {
+    color: var(--sl-color-accent);
+  }
+  .model-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .model-list li {
+    position: relative;
+    padding: 0.85rem 1rem 0.85rem 2.6rem;
+    border: 1px solid var(--ds-border);
+    border-radius: 12px;
+    background: var(--ds-surface-raised);
+    color: var(--sl-color-gray-2);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .model-list b {
+    display: block;
+    margin-bottom: 0.1rem;
+    color: var(--sl-color-white);
+    font-size: 0.78rem;
+  }
+  .model-list li::before {
+    position: absolute;
+    left: 1rem;
+    top: 0.9rem;
+    font-weight: 700;
+  }
+  .model-list li.ok::before {
+    content: '✓';
+    color: var(--ds-ok);
+  }
+  .model-list li.no::before {
+    content: '✕';
+    color: var(--ds-muted);
+  }
+
+  /* Roadmap */
   .upcoming {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -657,9 +1063,8 @@ const honesty = [
     flex-direction: column;
     gap: 0.6rem;
     padding: 1.4rem;
-    border: 1px dashed var(--ds-border);
+    border: 1px dashed var(--ds-border-strong);
     border-radius: var(--radius);
-    background: color-mix(in srgb, var(--ds-surface) 60%, transparent);
   }
   .upcoming-card p {
     margin: 0;
@@ -676,137 +1081,63 @@ const honesty = [
   .pill {
     padding: 0.15rem 0.55rem;
     border-radius: 999px;
-    background: var(--sl-color-accent-low);
-    color: var(--sl-color-accent-high);
-    font-size: 0.72rem;
+    border: 1px solid var(--ds-border);
+    color: var(--ds-muted);
+    font-size: 0.7rem;
     font-weight: 600;
-    letter-spacing: 0.02em;
   }
   .upcoming-platforms {
     color: var(--ds-muted);
     font-size: 0.75rem;
   }
-  .honesty {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-  .honest {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 1.5rem;
-    border-top: 2px solid var(--sl-color-accent);
-    background: linear-gradient(var(--ds-surface-raised), transparent);
-    border-radius: 0 0 var(--radius) var(--radius);
-  }
-  .honest code {
-    align-self: flex-start;
-    font-size: 0.8rem;
-    color: var(--sl-color-accent-high);
-  }
-  .honest p {
-    margin: 0;
-    color: var(--sl-color-gray-2);
-    font-size: 0.92rem;
-    line-height: 1.55;
-  }
 
-  .model {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
-    padding: 2.5rem;
+  /* CTA */
+  .cta {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 4.5rem 1.5rem;
+    border-radius: 24px;
     border: 1px solid var(--ds-border);
-    border-radius: 18px;
     background: var(--ds-surface);
   }
-  .model p:not(.kicker) {
-    margin: 1rem 0 1.25rem;
-    color: var(--sl-color-gray-2);
-    line-height: 1.65;
-  }
-  .text-link {
-    color: var(--sl-color-accent);
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .text-link:hover {
-    text-decoration: underline;
-  }
-  .model-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .model-list li {
-    padding: 0.8rem 1rem 0.8rem 2.4rem;
-    position: relative;
-    border-radius: 10px;
-    background: var(--ds-surface-raised);
-    color: var(--sl-color-gray-2);
-    font-size: 0.9rem;
-    line-height: 1.45;
-  }
-  .model-list b {
-    display: block;
-    color: var(--sl-color-white);
-    font-size: 0.78rem;
-    margin-bottom: 0.1rem;
-  }
-  .model-list li::before {
+  .cta-glow {
     position: absolute;
-    left: 0.95rem;
-    top: 0.85rem;
-    font-weight: 700;
-  }
-  .model-list li.ok::before {
-    content: '✓';
-    color: var(--ds-ok);
-  }
-  .model-list li.no::before {
-    content: '✕';
-    color: var(--ds-muted);
-  }
-
-  .cta {
-    text-align: center;
-    padding: 3.5rem 1.5rem;
-    border-radius: 18px;
+    inset: 0;
+    z-index: 0;
     background:
-      radial-gradient(30rem 12rem at 50% 0%, var(--ds-glow), transparent 70%), var(--ds-surface);
-    border: 1px solid var(--ds-border);
+      radial-gradient(32rem 14rem at 30% 0%, var(--ds-glow), transparent 70%),
+      radial-gradient(32rem 14rem at 70% 100%, var(--ds-glow-2), transparent 70%);
+  }
+  .cta > :not(.cta-glow) {
+    position: relative;
   }
   .cta p {
-    margin: 0.75rem 0 0;
+    margin: 0.9rem auto 0;
+    max-width: 34rem;
     color: var(--sl-color-gray-2);
+    font-size: 1.05rem;
   }
   .cta .actions {
     justify-content: center;
   }
 
+  /* ---------- Responsive ---------- */
   @media (max-width: 60rem) {
-    .upcoming {
-      grid-template-columns: 1fr 1fr;
-    }
-    .hero {
+    .hero,
+    .rule-section,
+    .model {
       grid-template-columns: minmax(0, 1fr);
-      gap: 3rem;
+      gap: 2.5rem;
     }
-    .result {
-      width: auto;
-      margin: 0.75rem 0 0;
+    .facts {
+      margin-top: 0;
     }
     .features {
       grid-template-columns: 1fr 1fr;
     }
-    .model {
-      grid-template-columns: 1fr;
-      gap: 2rem;
+    .upcoming {
+      grid-template-columns: 1fr 1fr;
     }
   }
   @media (max-width: 48rem) {
@@ -815,11 +1146,12 @@ const honesty = [
     }
   }
   @media (max-width: 40rem) {
-    .upcoming {
-      grid-template-columns: 1fr;
+    .orb {
+      display: none;
     }
     .landing {
-      gap: 4rem;
+      gap: 4.5rem;
+      padding-top: 1rem;
     }
     .facts {
       grid-template-columns: 1fr 1fr;
@@ -831,11 +1163,20 @@ const honesty = [
       border-top: 1px solid var(--ds-border);
     }
     .features,
-    .honesty {
+    .upcoming {
       grid-template-columns: 1fr;
     }
     .model {
-      padding: 1.5rem;
+      padding: 1.75rem;
+    }
+    .rule-row {
+      grid-template-columns: auto 1fr;
+    }
+    .need {
+      grid-column: 2;
+    }
+    .install code {
+      font-size: 0.78rem;
     }
   }
 </style>
