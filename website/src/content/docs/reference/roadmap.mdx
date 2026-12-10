@@ -1,6 +1,6 @@
 ---
 title: Roadmap
-description: What device_shield supports today, what is planned, and what is deliberately out of scope.
+description: What device_shield supports today, what is coming in 0.2.0, and what is deliberately out of scope.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -11,11 +11,13 @@ Root, jailbreak, emulator, debugger and mock-location detection; screenshot
 and screen-recording detection; screenshot and app-switcher protection. See
 [Platform support](../platform-support/) for the details on each platform.
 
-## Planned
+## In development for 0.2.0
 
 <Aside type="note">
-  These are candidates for future releases, not built and not scheduled.
-  Nothing here is available in the current release.
+  These are being built for 0.2.0. Nothing here is available in the current
+  release, and details can change before it ships. Some modules may ship as
+  separate packages rather than inside `device_shield`; that isn't decided
+  yet.
 </Aside>
 
 | Module | Platforms | Notes |
@@ -26,17 +28,15 @@ and screen-recording detection; screenshot and app-switcher protection. See
 | **Overlay detection** | Android | Detect windows drawn over your app, which can be used for tapjacking. |
 | **Screen-recording detection on Android** | Android 15+ | Uses the platform's screen-recording callback (API 35). |
 | **Improved iOS mock location** | iOS 15+ | Uses Apple's `isSimulatedBySoftware` flag on real location updates. |
+| **SSL pinning** | Android, iOS | Certificate pinning that covers Dart's own HTTP stack, which doesn't go through the native network layer. A wrong pin can lock every user out, so it needs a rotation plan. |
+| **Clipboard protection** | Android, iOS | Control copying from, and pasting into, sensitive fields. |
+| **Secure storage** | Android, iOS | Store secrets in the Android Keystore and the iOS Keychain. |
+| **Biometric authentication** | Android, iOS | Gate sensitive actions behind the device's biometrics. |
+| **Event logging** | Android, iOS | A record of detections and protection changes that your app can forward to its own backend. |
 
 ## Not planned
 
-These come up often but are deliberately out of scope:
-
-- **SSL pinning.** Dart's HTTP stack doesn't go through the native network
-  layer, so native pinning wouldn't cover it, and a pin mistake can lock every
-  user out. Use Dart's `SecurityContext` in your HTTP client instead.
-- **Clipboard protection.** Flutter text fields already let you control copy
-  and paste per field.
-- **Policy or rule engines, and remote event reporting.** Your app decides what
-  to do with a result, and sends it to your own backend if you need that.
+- **Policy or rule engines.** Your app decides what to do with a result.
+  `device_shield` reports what it found and leaves the response to you.
 
 Want something moved up, or added? [Open an issue](https://github.com/Vikaskumar75/device-shield/issues).

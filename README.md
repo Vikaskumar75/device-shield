@@ -175,10 +175,11 @@ page.
 
 ## Roadmap
 
-Possible future work, not scheduled: runtime hook detection (Frida,
-Xposed), app integrity (Play Integrity / App Attest), developer options and
-overlay detection, Android 15 screen-recording detection, and improved iOS
-mock location. See the
+In development for 0.2.0: runtime hook detection (Frida, Xposed), app
+integrity (Play Integrity / App Attest), developer options and overlay
+detection, SSL pinning, clipboard protection, secure storage, biometric
+authentication, event logging, Android 15 screen-recording detection, and
+improved iOS mock location. Some may ship as separate packages. See the
 [roadmap](https://vikaskumar75.github.io/device-shield/reference/roadmap/).
 
 ## Contributing

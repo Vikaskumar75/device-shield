@@ -85,7 +85,7 @@ interface Upcoming {
   platforms: string;
 }
 
-// Planned, not built or scheduled. Keep in sync with src/content/docs/reference/roadmap.mdx.
+// In development for 0.2.0, not yet released. Keep in sync with src/content/docs/reference/roadmap.mdx.
 const upcoming: Upcoming[] = [
   {
     title: 'Runtime hook detection',
@@ -105,6 +105,26 @@ const upcoming: Upcoming[] = [
   {
     title: 'More recording & location signals',
     body: 'Screen-recording detection on Android 15+, and simulated-location detection on iOS 15+.',
+    platforms: 'Android & iOS',
+  },
+  {
+    title: 'SSL pinning',
+    body: 'Certificate pinning that covers Dart’s own HTTP stack, not just the native network layer.',
+    platforms: 'Android & iOS',
+  },
+  {
+    title: 'Clipboard protection',
+    body: 'Control copying from, and pasting into, sensitive fields.',
+    platforms: 'Android & iOS',
+  },
+  {
+    title: 'Secure storage & biometrics',
+    body: 'Keep secrets in the Keystore and Keychain, and gate sensitive actions behind biometrics.',
+    platforms: 'Android & iOS',
+  },
+  {
+    title: 'Event logging',
+    body: 'A record of detections and protection changes that your app can forward to its backend.',
     platforms: 'Android & iOS',
   },
 ];
@@ -345,10 +365,10 @@ const honesty = [
   <section class="section">
     <header class="section-head">
       <p class="kicker">Roadmap</p>
-      <h2>What could come next.</h2>
+      <h2>Coming in 0.2.0.</h2>
       <p>
-        Planned, not built, and not scheduled. See the <a href={link('reference/roadmap/')}>roadmap</a>{' '}
-        for details, or open an issue to make the case for one.
+        In development for 0.2.0 and not in the current release. Some may ship as separate
+        packages. See the <a href={link('reference/roadmap/')}>roadmap</a> for details.
       </p>
     </header>
     <div class="upcoming">
@@ -356,7 +376,7 @@ const honesty = [
         upcoming.map((u) => (
           <div class="upcoming-card">
             <div class="upcoming-top">
-              <span class="pill">Planned</span>
+              <span class="pill">0.2.0</span>
               <span class="upcoming-platforms">{u.platforms}</span>
             </div>
             <h3>{u.title}</h3>
