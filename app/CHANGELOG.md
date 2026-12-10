@@ -5,6 +5,15 @@ All notable changes to this package are documented here. The format follows
 follows [Semantic Versioning](https://semver.org/). Until 1.0.0, minor
 versions may contain breaking changes.
 
+## 0.2.0 (unreleased)
+
+### Screen
+- Screen recording detection on Android 15+: `isScreenRecorded()` and
+  `screenRecordingChanges` now work there, using the platform's
+  screen-recording callback. The plugin declares the normal
+  `DETECT_SCREEN_RECORDING` permission. Only recorders that use
+  `MediaProjection` are reported.
+
 ## 0.1.0
 
 First release.

@@ -32,7 +32,7 @@ that takes longer than 5 seconds comes back as `failed`.
 | Member | Type | Notes |
 |---|---|---|
 | `screenshots` | `Stream<void>` | Fires after a screenshot. Android 14+ and iOS |
-| `screenRecordingChanges` | `Stream<bool>` | `true` when recording or mirroring starts. iOS |
+| `screenRecordingChanges` | `Stream<bool>` | `true` when recording or mirroring starts. iOS and Android 15+ |
 | `isScreenRecorded()` | `Future<bool?>` | Current state; `null` where it can't be determined |
 | `setScreenshotProtection(bool)` | `Future<ProtectionResult>` | See [Screenshot protection](../../protection/screenshot/) |
 | `setAppSwitcherProtection(bool)` | `Future<ProtectionResult>` | See [App-switcher protection](../../protection/app-switcher/) |

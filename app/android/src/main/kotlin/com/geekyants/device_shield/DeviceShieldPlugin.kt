@@ -206,6 +206,9 @@ class DeviceShieldPlugin internal constructor(
     private fun attachActivity(currentActivity: Activity) {
         activity = currentActivity
         startObservingScreenshots(currentActivity)
+        ScreenRecordingDetector.start(currentActivity) { isRecorded ->
+            sendEvent("onScreenCaptureStateChanged", mapOf("isCaptured" to isRecorded))
+        }
         // A configuration change (e.g. rotation) creates a new window without
         // FLAG_SECURE. Re-apply protection that was on. Only when on, so a
         // flag the host app set itself is left alone.
@@ -232,7 +235,10 @@ class DeviceShieldPlugin internal constructor(
     }
 
     private fun detachActivity() {
-        activity?.let { ScreenshotDetector.stop(it) }
+        activity?.let {
+            ScreenshotDetector.stop(it)
+            ScreenRecordingDetector.stop(it)
+        }
         activity = null
     }
 

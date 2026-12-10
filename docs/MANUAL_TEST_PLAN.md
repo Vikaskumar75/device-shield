@@ -80,3 +80,19 @@ Record the iOS version, device model and each step's result here:
 | 4. Recording blank | | |
 | 5. Layout and touch normal | | |
 | 6. Off restores content | | |
+
+## 6. Screen recording detection (Android 15+)
+
+Observed on the Android 17 emulator (API 37), 2026-12-10, with the example
+app from a release APK:
+
+| Scenario | Result |
+|---|---|
+| No recording | ✓ `isScreenRecorded()` returned `false` |
+| System screen recorder started (Quick Settings tile, "Single app": the example app) | ✓ `screenRecordingChanges` emitted `true`; the row showed "Yes" |
+
+The emulator's recorder then failed to encode (`IOException: prepare failed`)
+and left its `MediaProjection` session running, and the tile's Stop didn't end
+it, so the `false` transition wasn't observed. On a phone: start the system
+screen recorder, then stop it. **Pass:** `screenRecordingChanges` emits
+`true`, then `false`.

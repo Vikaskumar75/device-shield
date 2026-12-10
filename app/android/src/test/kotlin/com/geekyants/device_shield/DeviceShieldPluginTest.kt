@@ -318,7 +318,7 @@ internal class DeviceShieldPluginTest {
     }
 
     @Test
-    fun onMethodCall_isScreenCaptureActive_returnsTheHonestUnsupportedMap() {
+    fun onMethodCall_isScreenCaptureActive_reportsUnsupportedWhenNotObserving() {
         val plugin = newPlugin()
         val call = MethodCall("isScreenCaptureActive", null)
         val mockResult: MethodChannel.Result = mock(MethodChannel.Result::class.java)

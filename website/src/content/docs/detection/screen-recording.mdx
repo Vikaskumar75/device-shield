@@ -1,18 +1,18 @@
 ---
 title: Screen recording detection
-description: Detect when the screen is being recorded, mirrored or cast on iOS.
+description: Detect when the screen is being recorded, mirrored or cast, on iOS and Android 15+.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-**iOS only.** Android offers no reliable signal on the versions the SDK
-supports, so the Android answers are `null` and no events fire.
+**iOS and Android 15+.** Older Android versions offer no reliable signal, so
+there the answer is `null` and no events fire.
 
 ## Check the current state
 
 ```dart
 final recorded = await DeviceShield.isScreenRecorded();
-// true / false on iOS, null where it can't be determined (Android)
+// true / false on iOS and Android 15+, null where it can't be determined
 ```
 
 ## Get notified of changes
@@ -28,11 +28,25 @@ Events fire only when the state **changes**. There's no initial event, so call
 
 ## What counts as "recorded"
 
+### iOS
+
 The SDK reads `UIScreen.isCaptured`, which is `true` during screen recording,
 AirPlay mirroring, and when an external display mirrors the screen. It can't
 tell these apart.
 
-<Aside type="note">
-  Android 15 (API 35) added a screen-recording callback. Support for it is on
-  the [roadmap](../../reference/roadmap/).
+### Android 15+
+
+The SDK uses the platform's screen-recording callback
+(`WindowManager.addScreenRecordingCallback`). It reports `true` while your
+app's window is visible in a recording, and the plugin declares the normal
+`DETECT_SCREEN_RECORDING` permission it needs.
+
+<Aside type="caution">
+  Android only reports recorders that use `MediaProjection`, such as the
+  system screen recorder, casting and most recording apps.
+  `adb shell screenrecord` and scrcpy aren't reported. A recording that
+  started before your app opened is reported once your activity is showing.
 </Aside>
+
+Before an activity is attached (very early in start-up), `isScreenRecorded()`
+returns `null`.

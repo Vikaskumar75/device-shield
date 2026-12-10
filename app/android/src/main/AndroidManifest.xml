@@ -14,6 +14,13 @@
   <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
 
   <!--
+    Screen recording detection (ScreenRecordingDetector.kt) — Android 15+
+    (API 35) WindowManager#addScreenRecordingCallback() needs this normal,
+    install-time permission. Ignored below API 35.
+  -->
+  <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
+
+  <!--
     FR-01 root detection (RootDetector.kt) — Android 11+ (API 30) restricts
     PackageManager#getPackageInfo() for a specific package name to
     NameNotFoundException unless declared here or covered by the

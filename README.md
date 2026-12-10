@@ -58,7 +58,7 @@
 | Debugger detection | ✅ | ✅ |
 | Mock location detection | ✅ | Limited |
 | Screenshot detection | ✅ API 34+ | ✅ |
-| Screen recording detection | — | ✅ |
+| Screen recording detection | ✅ API 35+ | ✅ |
 | Screenshot protection | ✅ | Experimental |
 | App-switcher protection | ✅ | ✅ |
 
@@ -140,7 +140,7 @@ DeviceShield.screenshots.listen((_) {
 });
 
 DeviceShield.screenRecordingChanges.listen((isRecorded) {
-  // iOS: recording or mirroring started (true) or stopped (false).
+  // iOS and Android 15+: recording started (true) or stopped (false).
 });
 ```
 
@@ -172,8 +172,8 @@ page.
 ## Roadmap
 
 Coming soon: runtime hook detection (Frida, Xposed), app integrity (Play
-Integrity / App Attest), developer options and overlay detection, Android 15
-screen-recording detection, and improved iOS mock location. See the
+Integrity / App Attest), developer options and overlay detection, and improved iOS mock
+location. See the
 [roadmap](https://vikaskumar75.github.io/device-shield/reference/roadmap/).
 
 ## Contributing
