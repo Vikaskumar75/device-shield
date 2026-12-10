@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.geekyants.device_shield.auth.BiometricAuth
+import com.geekyants.device_shield.auth.BiometricRequest
 import com.geekyants.device_shield.detection.DebuggerDetector
 import com.geekyants.device_shield.detection.DeveloperOptionsDetector
 import com.geekyants.device_shield.detection.EmulatorDetector
@@ -95,6 +97,8 @@ class DeviceShieldPlugin internal constructor(
     private var appSwitcherProtection = false
     private var overlayProtection = false
 
+    private val biometrics = BiometricAuth()
+
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
         applicationContext = flutterPluginBinding.applicationContext
 
@@ -163,6 +167,11 @@ class DeviceShieldPlugin internal constructor(
 
             "setOverlayProtection" -> setOverlayProtection(call, result)
             in SECURE_STORAGE_METHODS -> respondInBackground(result) { handleSecureStorage(call) }
+            "biometricAvailability" -> result.success(
+                mapOf("status" to BiometricAuth.availability(applicationContext))
+            )
+
+            "authenticateWithBiometrics" -> authenticateWithBiometrics(call, result)
 
             else -> {
                 // Bridge transport is registered; most detector/security
@@ -228,6 +237,27 @@ class DeviceShieldPlugin internal constructor(
         result.success(mapOf("applied" to applied))
     }
 
+    private fun authenticateWithBiometrics(call: MethodCall, result: Result) {
+        val reply = { status: String -> result.success(mapOf("status" to status)) }
+        val currentActivity = activity
+        when {
+            !BiometricAuth.isSupported(android.os.Build.VERSION.SDK_INT) -> reply(BiometricAuth.STATUS_UNSUPPORTED)
+
+            // No activity to show the prompt over, or a prompt already showing.
+            currentActivity == null || biometrics.isBusy -> reply(BiometricAuth.STATUS_ERROR)
+
+            else -> biometrics.authenticate(
+                currentActivity,
+                BiometricRequest(
+                    title = call.argument<String>("title").orEmpty(),
+                    reason = call.argument<String>("reason").orEmpty(),
+                    cancelLabel = call.argument<String>("cancelLabel").orEmpty()
+                ),
+                reply
+            )
+        }
+    }
+
     private fun applyFlagSecure(currentActivity: Activity) {
         if (screenshotProtection || appSwitcherProtection) {
             ScreenCaptureProtection.enable(currentActivity)
@@ -267,6 +297,9 @@ class DeviceShieldPlugin internal constructor(
     }
 
     override fun onDetachedFromActivity() {
+        // Not on a configuration change: the system prompt survives rotation
+        // and reports to the app's main executor, not to the old activity.
+        biometrics.cancel()
         detachActivity()
     }
 

@@ -28,6 +28,13 @@
   <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
 
   <!--
+    Biometric authentication (BiometricAuth.kt) — Android 9+ (API 28)
+    BiometricPrompt, BiometricManager and, on Android 9, FingerprintManager
+    need this normal, install-time permission. No runtime prompt.
+  -->
+  <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+  <!--
     FR-01 root detection (RootDetector.kt) — Android 11+ (API 30) restricts
     PackageManager#getPackageInfo() for a specific package name to
     NameNotFoundException unless declared here or covered by the

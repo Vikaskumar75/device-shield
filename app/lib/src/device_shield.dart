@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'biometrics.dart';
 import 'results.dart';
 import 'secure_storage.dart';
 
@@ -185,6 +186,63 @@ abstract final class DeviceShield {
   /// Hides your app's content in the app switcher / Recents screen.
   static Future<ProtectionResult> setAppSwitcherProtection(bool enabled) =>
       _protect('setAppSwitcherProtection', enabled);
+
+  /// Whether [authenticateWithBiometrics] can succeed right now. Use it to
+  /// decide whether to offer biometric sign-in.
+  static Future<BiometricAvailability> biometricAvailability() async {
+    try {
+      final response = await _invokeMap('biometricAvailability');
+      return BiometricAvailability.values.asNameMap()[response['status']] ??
+          BiometricAvailability.error;
+    } on MissingPluginException {
+      return BiometricAvailability.unsupported;
+    } on Object {
+      return BiometricAvailability.error;
+    }
+  }
+
+  /// Asks the user to authenticate with a strong biometric (fingerprint,
+  /// face or iris; Face ID or Touch ID on iOS). There is no passcode
+  /// fallback.
+  ///
+  /// [title] is shown on Android only. [reason] says why you're asking.
+  /// Only one prompt can show at a time; a second call returns
+  /// [BiometricResult.error].
+  ///
+  /// The result is a decision made in your app's process, which a hooked or
+  /// tampered app can fake. Don't let it alone unlock secrets a server
+  /// should protect.
+  static Future<BiometricResult> authenticateWithBiometrics({
+    required String title,
+    required String reason,
+    String cancelLabel = 'Cancel',
+  }) async {
+    for (final (name, value) in [
+      ('title', title),
+      ('reason', reason),
+      ('cancelLabel', cancelLabel),
+    ]) {
+      if (value.trim().isEmpty) {
+        throw ArgumentError.value(value, name, 'must not be empty');
+      }
+    }
+    try {
+      // No timeout: the prompt waits for the user.
+      final response = await _methods.invokeMethod<Object?>(
+        'authenticateWithBiometrics',
+        {'title': title, 'reason': reason, 'cancelLabel': cancelLabel},
+      );
+      final status = response is Map<Object?, Object?>
+          ? response['status']
+          : null;
+      return BiometricResult.values.asNameMap()[status] ??
+          BiometricResult.error;
+    } on MissingPluginException {
+      return BiometricResult.unsupported;
+    } on Object {
+      return BiometricResult.error;
+    }
+  }
 
   static Future<CheckResult> _check(CheckType type, String method) async {
     final Map<Object?, Object?> response;

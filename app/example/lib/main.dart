@@ -140,6 +140,15 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Future<void> _authenticate() async {
+    final availability = await DeviceShield.biometricAvailability();
+    final result = await DeviceShield.authenticateWithBiometrics(
+      title: 'Confirm it\'s you',
+      reason: 'Authenticate to view your balance',
+    );
+    _log('Biometrics (${availability.name}): ${result.name}');
+  }
+
   void _log(String message) {
     if (!mounted) return;
     final time = TimeOfDay.now().format(context);
@@ -218,6 +227,13 @@ class _HomePageState extends State<HomePage> {
                   onPressed: _copyAccountNumber,
                 ),
               ),
+            ),
+            const SizedBox(height: 24),
+            const _SectionHeader(title: 'Authentication'),
+            ListTile(
+              leading: const Icon(Icons.fingerprint),
+              title: const Text('Authenticate with biometrics'),
+              onTap: _authenticate,
             ),
             const SizedBox(height: 24),
             const _SectionHeader(title: 'Events'),

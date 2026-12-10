@@ -190,3 +190,34 @@ Simulator.
 Not yet observed: the `unreadable` path after the Keystore key is lost,
 Android 6–8 devices, the iOS `locked` state (needs a passcode-locked device
 after restart), and whether values survive an app update.
+
+## 4. Biometric authentication
+
+Observed 2026-12-10 with the example app's "Authenticate with biometrics"
+button and the device test.
+
+| Case | Android 17 emulator (API 37) | iOS 26.5 Simulator |
+|---|---|---|
+| Nothing enrolled | `notEnrolled` | `notEnrolled` |
+| Enrolled | `available` | `available` |
+| Matching finger or face | `success` | `success` |
+| Cancel button | `canceled` | `canceled`, after a non-matching face; no "Enter Password" button |
+| App sent to the background during the prompt | `canceled` | Not tested |
+| Too many non-matching fingers | Android 17 offers PIN recovery in the prompt; backing out returned `canceled`. `lockedOut` was not observed | Not tested |
+| No `NSFaceIDUsageDescription` | — | `missingUsageDescription` from both calls; no prompt shown |
+
+Emulator setup: `adb shell locksettings set-pin 1234`, enrol in Settings with
+`adb emu finger touch 1`, and clear it afterwards with
+`adb shell locksettings clear --old 1234`. Simulator: enrol with
+`notifyutil -s com.apple.BiometricKit.enrollmentChanged 1`, then match with
+`notifyutil -p com.apple.BiometricKit_Sim.pearl.match` (both through
+`xcrun simctl spawn <device>`).
+
+Still needed on hardware:
+
+1. **iPhone with Face ID, usage description removed.** Whether iOS would
+   really terminate the app is what the guard prevents, and the Simulator
+   can't show it. **Pass:** `missingUsageDescription`, app keeps running.
+2. **Android 9 phone.** **Pass:** availability reads `available` with a
+   fingerprint enrolled, and the prompt returns `success`.
+3. **Lockout on a phone.** **Pass:** `lockedOut` after the attempt limit.

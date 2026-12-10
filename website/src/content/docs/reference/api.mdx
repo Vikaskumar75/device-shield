@@ -11,7 +11,8 @@ import 'package:device_shield/device_shield.dart';
 
 ## `DeviceShield`
 
-A static class. There's nothing to initialise, and no method throws.
+A static class. There's nothing to initialise, and no method throws except
+on invalid arguments.
 
 ### Checks
 
@@ -56,6 +57,13 @@ They throw `SecureStorageException`; see
 
 The streams share one native connection, so you can listen to them from as
 many places as you like.
+
+### Biometrics
+
+| Method | Returns | Notes |
+|---|---|---|
+| `biometricAvailability()` | `Future<BiometricAvailability>` | Whether a prompt can succeed now |
+| `authenticateWithBiometrics({title, reason, cancelLabel})` | `Future<BiometricResult>` | Waits for the user. Throws `ArgumentError` for empty text. See [Biometric authentication](../../protection/biometrics/) |
 
 ## `CheckResult`
 

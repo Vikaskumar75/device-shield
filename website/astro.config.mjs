@@ -65,6 +65,7 @@ export default defineConfig({
             { label: 'Overlay protection', slug: 'protection/overlay' },
             { label: 'Clipboard', slug: 'protection/clipboard' },
             { label: 'Secure storage', slug: 'protection/secure-storage' },
+            { label: 'Biometric authentication', slug: 'protection/biometrics' },
           ],
         },
         {

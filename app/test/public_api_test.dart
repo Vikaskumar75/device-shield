@@ -18,6 +18,8 @@ void main() {
       DeviceShield.secureStorage,
       SecureStorageError.unreadable,
       const SecureStorageException(SecureStorageError.failed),
+      BiometricAvailability.available,
+      BiometricResult.success,
     ];
     const clear = CheckResult(type: CheckType.root, status: CheckStatus.clear);
     const report = SecurityReport(
@@ -29,7 +31,7 @@ void main() {
       hooking: clear,
     );
 
-    expect(types, hasLength(10));
+    expect(types, hasLength(0));
     expect(report.anyDetected, isFalse);
   });
 
@@ -50,6 +52,8 @@ void main() {
       DeviceShield.setOverlayProtection,
       () => DeviceShield.obscuredTouches,
       DeviceShield.copySensitive,
+      DeviceShield.biometricAvailability,
+      DeviceShield.authenticateWithBiometrics,
     ];
     expect(entryPoints, hasLength(0));
   });

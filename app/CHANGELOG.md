@@ -55,6 +55,14 @@ versions may contain breaking changes.
   only). Failures throw `SecureStorageException` with a
   `SecureStorageError`. This is the first SDK feature that stores data.
 
+### Authentication
+- `DeviceShield.authenticateWithBiometrics()` shows the system biometric
+  prompt (`BiometricPrompt` on Android 9+, LocalAuthentication on iOS) and
+  returns a `BiometricResult`. `biometricAvailability()` says whether it can
+  succeed. Android declares `USE_BIOMETRIC`; iOS apps that support Face ID
+  need `NSFaceIDUsageDescription`, and the SDK reports a missing one instead
+  of letting iOS terminate the app.
+
 ## 0.1.0
 
 First release.

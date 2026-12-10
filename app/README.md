@@ -67,6 +67,7 @@
 | Overlay (tapjacking) protection | ✅ | — |
 | Sensitive copy with auto-clear | ✅ | ✅ |
 | Secure storage (Keystore / Keychain) | ✅ API 23+ | ✅ |
+| Biometric authentication | ✅ API 28+ | ✅ |
 
 **Requirements:** Flutter 3.44.8+, Android API 21+, iOS 15.0+.
 
