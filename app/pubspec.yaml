@@ -1,8 +1,8 @@
 name: device_shield
 description: >-
-  Runtime device-security checks for Flutter apps: root, jailbreak, emulator,
-  debugger and mock-location detection, plus screen capture protection.
-version: 0.1.0
+  Device security for Flutter: root, jailbreak, emulator, debugger, hook and
+  mock-location detection, screen protection, secure storage and biometrics.
+version: 0.2.0
 homepage: https://vikaskumar75.github.io/device-shield/
 repository: https://github.com/Vikaskumar75/device-shield/tree/main/app
 documentation: https://vikaskumar75.github.io/device-shield/

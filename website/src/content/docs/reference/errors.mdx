@@ -3,7 +3,7 @@ title: Error handling
 description: How device_shield reports failures.
 ---
 
-**No `device_shield` method throws.** Failures come back as values, so a
+**Checks and protections never throw.** Failures come back as values, so a
 check can never crash your app:
 
 | Where | Failure looks like |
@@ -11,6 +11,16 @@ check can never crash your app:
 | Any check | `status: CheckStatus.failed`, with a reason in `error` |
 | A protection call | `ProtectionResult.failed`, or `unsupported` on platforms without it |
 | `isScreenRecorded()` | `null` |
+| A biometric call | `BiometricResult.error` or `BiometricAvailability.error` |
+| An app integrity call | `IntegrityFailure`, with an `IntegrityError` |
+
+Two things do throw:
+
+- [Secure storage](../../protection/secure-storage/) throws
+  `SecureStorageException`, so a failed read can't be mistaken for a missing
+  value.
+- Invalid arguments, such as an empty biometric prompt title, throw
+  `ArgumentError`.
 
 ## `error` values
 

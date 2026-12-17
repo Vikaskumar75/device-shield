@@ -10,7 +10,7 @@ stay in [`app/`](../app/) because pub.dev requires them there.
 |---|---|
 | [HANDOVER.md](HANDOVER.md) | Current state, open findings (F1–F10) and priorities. Read first. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Repository layout, coding rules and the checks CI runs |
-| [MANUAL_TEST_PLAN.md](MANUAL_TEST_PLAN.md) | 0.1.0 device test procedure and recorded results, including failures |
+| [MANUAL_TEST_PLAN.md](MANUAL_TEST_PLAN.md) | Device test procedure and recorded results, including failures |
 
 ## Folders
 
@@ -25,6 +25,10 @@ stay in [`app/`](../app/) because pub.dev requires them there.
 
 - [`plans/release-0.1.0.md`](plans/release-0.1.0.md): scope, phases and open
   questions for the first pub.dev release.
+- [`plans/hook-detection-0.2.0.md`](plans/hook-detection-0.2.0.md): runtime
+  hook detection (Frida, Xposed, Substrate), shipped in 0.2.0.
+- [`features/SSL_PINNING.md`](features/SSL_PINNING.md): design discussion
+  for SSL pinning, planned for a release after 0.2.0.
 
 ## Out of date
 

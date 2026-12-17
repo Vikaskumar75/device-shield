@@ -37,6 +37,13 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Guides',
+          items: [
+            { label: 'Protect a sensitive screen', slug: 'guides/protect-sensitive-screens' },
+            { label: 'Send results to your backend', slug: 'guides/report-to-backend' },
+          ],
+        },
+        {
           label: 'Platform setup',
           items: [
             { label: 'Android', slug: 'platforms/android' },
@@ -85,18 +92,15 @@ export default defineConfig({
             { label: 'Error handling', slug: 'reference/errors' },
             { label: 'Platform support', slug: 'reference/platform-support' },
             { label: 'Roadmap', slug: 'reference/roadmap' },
+            { label: 'Changelog', slug: 'reference/changelog' },
           ],
         },
         {
           label: 'Help',
           items: [
+            { label: 'Common pitfalls', slug: 'help/common-pitfalls' },
             { label: 'Troubleshooting', slug: 'help/troubleshooting' },
             { label: 'FAQ', slug: 'help/faq' },
-            {
-              label: 'Changelog',
-              link: 'https://github.com/Vikaskumar75/device-shield/blob/main/app/CHANGELOG.md',
-              attrs: { target: '_blank' },
-            },
             {
               label: 'Contributing',
               link: 'https://github.com/Vikaskumar75/device-shield/blob/main/docs/CONTRIBUTING.md',

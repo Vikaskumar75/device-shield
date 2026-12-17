@@ -1,4 +1,4 @@
-# Manual test plan (0.1.0)
+# Manual test plan (0.2.0)
 
 How `device_shield` is verified on real platforms, and what has been
 verified so far. Record negative results as carefully as positive ones.

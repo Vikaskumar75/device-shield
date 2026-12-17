@@ -6,8 +6,8 @@
 
 <p align="center">
   <strong>Know when your Flutter app is running somewhere it shouldn't.</strong><br>
-  Root, jailbreak, emulator, debugger and mock-location detection, plus screen
-  capture protection, for Android and iOS.
+  Root, jailbreak, emulator, debugger, hook and mock-location detection, plus
+  screen, clipboard and storage protection, for Android and iOS.
 </p>
 
 <p align="center">
@@ -22,6 +22,7 @@
   <a href="https://vikaskumar75.github.io/device-shield/"><b>Documentation</b></a> ·
   <a href="https://vikaskumar75.github.io/device-shield/quick-start/">Quick start</a> ·
   <a href="https://vikaskumar75.github.io/device-shield/reference/api/">API reference</a> ·
+  <a href="https://vikaskumar75.github.io/device-shield/reference/changelog/">Changelog</a> ·
   <a href="https://vikaskumar75.github.io/device-shield/reference/roadmap/">Roadmap</a>
 </p>
 
@@ -29,18 +30,27 @@
 
 ## Features
 
-- 🛡️ **Five device checks.** Root (Android), jailbreak (iOS), emulator or
-  simulator, attached debugger, and mock location.
-- 🔎 **Evidence, not just a boolean.** Every result lists the signals that
+- **Seven device checks.** Root (Android), jailbreak (iOS), emulator or
+  simulator, attached debugger, mock location, runtime hooks (Frida, Xposed,
+  Substrate), and developer options (Android).
+- **Evidence, not just a boolean.** Every result lists the signals that
   fired, each rated strong, medium or weak.
-- ⚖️ **Fewer false positives.** Weak signals common on custom ROMs, emulators
+- **Fewer false positives.** Weak signals common on custom ROMs, emulators
   and debug builds never decide a result on their own.
-- 📸 **Screen capture.** Block screenshots and screen recording, hide content
-  in the app switcher, and get notified when a screenshot is taken.
-- ✅ **Honest results.** A check that doesn't apply says so, and a check that
+- **Screen capture.** Block screenshots and screen recording (Android;
+  experimental on iOS), hide content in the app switcher, and get notified
+  when a screenshot is taken or recording starts.
+- **App protection.** Block tapjacking overlays (Android), auto-clear
+  sensitive clipboard text, store secrets in the Keystore or Keychain, and
+  ask for biometrics.
+- **Server-side integrity.** Get Play Integrity tokens and App Attest
+  assertions for your backend to verify.
+- **One event stream.** Forward every check result and screen event to your
+  own logging. The SDK keeps and sends nothing.
+- **Honest results.** A check that doesn't apply says so, and a check that
   can't run returns `failed`. Checks never throw, and nothing silently
   passes.
-- 🔒 **Private by design.** No network requests of its own and no data
+- **Private by design.** No network requests of its own and no data
   collected. It stores only what your app writes to secure storage. App
   integrity contacts Google or Apple only when you call it.
 
@@ -104,7 +114,9 @@ if (report.anyFailed) {
 }
 ```
 
-There's nothing to initialise, and no method throws.
+There's nothing to initialise, and checks never throw. `check()` runs every
+check except developer options, which many legitimate users have on; call
+`checkDeveloperOptions()` for that.
 
 ### Inspect the evidence
 
@@ -154,8 +166,27 @@ DeviceShield.screenRecordingChanges.listen((isRecorded) {
 });
 ```
 
+### Store secrets and ask for biometrics
+
+```dart
+await DeviceShield.secureStorage.write('refresh_token', token);
+
+final result = await DeviceShield.authenticateWithBiometrics(
+  title: 'Confirm payment',
+  reason: 'Verify it is you',
+);
+if (result == BiometricResult.success) {
+  // Continue.
+}
+```
+
+Unlike the checks, secure storage throws `SecureStorageException` when a
+value can't be read or written.
+
 See the [example app](https://github.com/Vikaskumar75/device-shield/tree/main/app/example)
-for every feature on one screen.
+for every feature on one screen, and the guides for
+[protecting a sensitive screen](https://vikaskumar75.github.io/device-shield/guides/protect-sensitive-screens/)
+and [sending results to your backend](https://vikaskumar75.github.io/device-shield/guides/report-to-backend/).
 
 ## Security model
 
@@ -164,24 +195,24 @@ hide root or hook the checks themselves (Magisk DenyList, Shamiko, Frida).
 Treat the results as **risk signals** that raise the cost of tampering and
 let your app adapt, not as proof.
 
-For hard guarantees, use its app integrity calls (Play Integrity and App
-Attest) and verify the result on your server, and
-never let a client-side result grant access on its own. More in the
+For hard guarantees, use the app integrity calls (Play Integrity and App
+Attest), verify the result on your server, and never let a client-side
+result grant access on its own. More in the
 [security model](https://vikaskumar75.github.io/device-shield/concepts/security-model/).
 
 ## Verification status
 
 Every check and Android protection has been verified on an Android 17
-emulator, and every check on the iOS 26.5 Simulator. Physical devices, rooted
-or jailbroken devices, and iOS screenshot blocking (which the Simulator can't
-show) haven't been verified yet. Details are on the
+emulator, and every check on the iOS 26.5 Simulator. Not verified yet:
+physical, rooted or jailbroken devices, iOS screenshot blocking (which the
+Simulator can't show), and real Play Integrity or App Attest tokens. Details are on the
 [platform support](https://vikaskumar75.github.io/device-shield/reference/platform-support/)
 page.
 
 ## Roadmap
 
-Coming soon: improved iOS mock location, using Apple's
-`isSimulatedBySoftware` flag. See the
+Planned: SSL pinning that covers Dart's own HTTP stack, and improved iOS
+mock location using Apple's `isSimulatedBySoftware` flag. See the
 [roadmap](https://vikaskumar75.github.io/device-shield/reference/roadmap/).
 
 ## Contributing
