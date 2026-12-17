@@ -4,11 +4,11 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'device_shield'
-  s.version          = '0.0.1'
+  s.version          = '0.2.0'
   s.summary          = 'Runtime device-security checks for Flutter apps.'
   s.description      = <<-DESC
-Jailbreak, simulator, debugger and mock-location detection, plus screen
-capture protections, for the device_shield Flutter plugin.
+Jailbreak, simulator, debugger, hook and mock-location detection, plus screen,
+clipboard and storage protections, for the device_shield Flutter plugin.
                        DESC
   s.homepage         = 'https://github.com/Vikaskumar75/device-shield'
   s.license          = { :file => '../LICENSE' }

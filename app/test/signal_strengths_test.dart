@@ -100,6 +100,21 @@ void main() {
       expect(result.detected, isFalse);
     });
 
+    test('GLib threads alone are not hooking', () {
+      final result = CheckResult.fromSignalIds(CheckType.hooking, [
+        'glib_threads',
+      ]);
+      expect(result.detected, isFalse);
+    });
+
+    test('Frida\'s own threads are hooking', () {
+      final result = CheckResult.fromSignalIds(CheckType.hooking, [
+        'frida_threads',
+        'glib_threads',
+      ]);
+      expect(result.detected, isTrue);
+    });
+
     test('a stock Android emulator is still detected as an emulator', () {
       final result = CheckResult.fromSignalIds(CheckType.emulator, [
         'fingerprint',

@@ -1,0 +1,109 @@
+---
+title: App integrity
+description: Get Play Integrity tokens and App Attest attestations for your server to verify, with device_shield on Android and iOS.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Every other check in `device_shield` runs on a device the user controls, so
+a determined attacker can fake it. App integrity is different: Google or
+Apple signs a statement about the app and device, and **your server**
+verifies it. The SDK only obtains the signed data.
+
+<Aside type="caution">
+  A token or attestation proves nothing until your server has verified it.
+  Never decide anything on the device from the fact that a call succeeded.
+</Aside>
+
+Every call returns an `IntegrityResult`: `IntegritySuccess` with a `value`
+to send to your server, or `IntegrityFailure` with an `IntegrityError` and
+the platform's own `code` for your logs.
+
+| `IntegrityError` | Meaning |
+|---|---|
+| `unsupported` | Not on this platform or device, including the iOS Simulator |
+| `unavailable` | Google Play or Play services is missing or outdated, or Play doesn't recognise the install |
+| `retryLater` | Network, server or transient failure. Retry with backoff |
+| `invalidRequest` | Wrong cloud project number, a request hash that's too long, or an unknown App Attest key |
+| `failed` | Anything else |
+
+## Android: Play Integrity
+
+```dart
+final result = await DeviceShield.requestPlayIntegrityToken(
+  requestHash: sha256OfTheRequest, // e.g. base64 of SHA-256(request body)
+  cloudProjectNumber: 123456789012,
+);
+switch (result) {
+  case IntegritySuccess(:final value):
+    // send `value` to your server with the request
+  case IntegrityFailure(:final error):
+    // decide whether to retry, or continue without a token
+}
+```
+
+<Steps>
+
+1. In the Play Console, turn on the Play Integrity API for your app and link
+   a Google Cloud project. Its number is `cloudProjectNumber`.
+2. Compute `requestHash` from the request you're protecting, at most 500
+   characters. Your server recomputes it to make sure the token belongs to
+   that request.
+3. On your server, decode the token with Google's `decodeIntegrityToken`
+   endpoint and check the request hash, the app verdict and the device
+   verdict.
+
+</Steps>
+
+This uses the Standard API. The first call for a project prepares a token
+provider, which can take a few seconds; later calls reuse it. Tokens only
+work for an app installed in a way Play recognises, such as from Play or
+internal app sharing.
+
+The plugin depends on `com.google.android.play:integrity`, which pulls in
+Google Play services libraries. It's why the package needs Android 6.0
+(API 23).
+
+## iOS: App Attest
+
+```dart
+final appAttest = DeviceShield.appAttest;
+if (await appAttest.isSupported()) {
+  final key = await appAttest.generateKey();
+  // Store the key id. Then, once, with a challenge from your server:
+  // await appAttest.attestKey(keyId, sha256(challengeData));
+  // And for each protected request:
+  // await appAttest.generateAssertion(keyId, sha256(requestData));
+}
+```
+
+<Steps>
+
+1. Add the App Attest capability in Xcode. It adds the
+   `com.apple.developer.devicecheck.appattest-environment` entitlement; set
+   it to `production` for App Store builds.
+2. Call `generateKey()` once and store the key id. Keys can't be listed
+   later.
+3. Get a one-time challenge from your server and call `attestKey` with the
+   SHA-256 of data that includes it. Send the attestation (base64) to your
+   server, which verifies it with Apple's rules and stores the key's public
+   key.
+4. For each request to protect, call `generateAssertion` with the SHA-256 of
+   the request and send the assertion (base64) along. Your server checks the
+   signature and the counter.
+
+</Steps>
+
+`clientDataHash` must be exactly 32 bytes; anything else throws an
+`ArgumentError`. App Attest isn't available on the Simulator, on Macs, or on
+some older devices; `isSupported()` tells you.
+
+## Limitations
+
+- The SDK doesn't verify anything. Verification needs your server and your
+  credentials.
+- Play Integrity's Standard API only. The classic API and the remediation
+  dialogs aren't wrapped.
+- A real token and attestation have not been obtained in testing yet: that
+  needs a Play Console project and a physical iPhone. See the
+  [platform support](../../reference/platform-support/) page.

@@ -142,6 +142,35 @@ void main() {
       expect(result.locationAvailable, isTrue);
     });
 
+    test('developer options are detected from any one setting', () async {
+      answer({
+        'checkDeveloperOptions': {
+          'signals': ['usb_debugging_enabled'],
+        },
+      });
+
+      final result = await DeviceShield.checkDeveloperOptions();
+
+      expect(result.type, CheckType.developerOptions);
+      expect(result.status, CheckStatus.detected);
+    });
+
+    test('check() leaves out developer options', () async {
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(_methods, (call) async {
+        calls.add(call.method);
+        return {'signals': <String>[]};
+      });
+
+      final report = await DeviceShield.check();
+
+      expect(calls, isNot(contains('checkDeveloperOptions')));
+      expect(
+        report.all.map((r) => r.type),
+        isNot(contains(CheckType.developerOptions)),
+      );
+    });
+
     test('check() runs every check and summarises them', () async {
       answer({
         'checkRoot': {'signals': <String>[], 'applicable': true},
@@ -151,6 +180,9 @@ void main() {
         },
         'checkDebugger': PlatformException(code: 'X'),
         'checkMockLocation': {'signals': <String>[], 'applicable': true},
+        'checkHooking': {
+          'signals': ['glib_threads'],
+        },
       });
 
       final report = await DeviceShield.check();
@@ -159,7 +191,8 @@ void main() {
       expect(report.jailbreak.status, CheckStatus.notApplicable);
       expect(report.emulator.status, CheckStatus.detected);
       expect(report.debugger.status, CheckStatus.failed);
-      expect(report.all, hasLength(5));
+      expect(report.hooking.status, CheckStatus.clear);
+      expect(report.all, hasLength(6));
       expect(report.detections.map((r) => r.type), [CheckType.emulator]);
       expect(report.anyDetected, isTrue);
       expect(report.anyFailed, isTrue);
@@ -181,6 +214,39 @@ void main() {
       });
 
       expect(await DeviceShield.isScreenRecorded(), isNull);
+    });
+  });
+
+  group('clipboard', () {
+    test('passes the text and delay to the platform', () async {
+      Object? received;
+      answer({
+        'copySensitive': (Object? args) {
+          received = args;
+          return {'copied': true};
+        },
+      });
+
+      final copied = await DeviceShield.copySensitive(
+        '123456',
+        clearAfter: const Duration(seconds: 30),
+      );
+
+      expect(copied, isTrue);
+      expect(received, {'text': '123456', 'clearAfterMillis': 30000});
+    });
+
+    test('reports not copied on a platform without the plugin', () async {
+      answer({});
+
+      expect(await DeviceShield.copySensitive('123456'), isFalse);
+    });
+
+    test('rejects a delay that is not positive', () {
+      expect(
+        () => DeviceShield.copySensitive('x', clearAfter: Duration.zero),
+        throwsArgumentError,
+      );
     });
   });
 
@@ -277,6 +343,15 @@ void main() {
         true,
         false,
       ]);
+    });
+
+    test('obscured touches fire only for obscured-touch events', () async {
+      pushEvents([
+        {'callback': 'onScreenshotTaken', 'data': <String, Object?>{}},
+        {'callback': 'onObscuredTouch', 'data': <String, Object?>{}},
+      ]);
+
+      expect(await DeviceShield.obscuredTouches.take(1).length, 1);
     });
   });
 }

@@ -1,20 +1,27 @@
 # device_shield — Handover
 
-**Updated:** 2026-09-28 · **Branch:** `release/0.1.0` (from `main` at
-`8e8f175`) · **Working tree:** release work uncommitted
+**Updated:** 2026-12-17 · **Released:** 0.1.0 (`main`, PR #2, `b931712`) ·
+**Prepared, not published:** 0.2.0 on `release/0.2.0`
 
-Written for a fresh session picking this up. Read this, then
-[`plans/release-0.1.0.md`](plans/release-0.1.0.md).
+Written for a fresh session picking this up.
 
 ## 1. Where things stand
 
-0.1.0 is prepared for pub.dev but **not published**, and the docs site is not
-deployed. The owner triggers both. Nothing on `release/0.1.0` is committed
-yet.
+**0.1.0 is on pub.dev** (28 Sep 2026). **0.2.0 is prepared** on
+`release/0.2.0`, which combines `feature/security-events` (eight modules plus
+the event stream) and `docs/wrap-up-0.1.0` (docs redesign). Publishing,
+merging and deploying the docs are the owner's call.
+
+0.2.0 adds hook detection, developer options, overlay protection, Android 15
+screen-recording detection, sensitive copy, secure storage, biometrics, app
+integrity and `DeviceShield.events`. See `app/CHANGELOG.md`. SSL pinning is
+designed ([`features/SSL_PINNING.md`](features/SSL_PINNING.md)) but not
+built. Policy or rule engines (`onThreat` / profiles) stay out of scope.
 
 Git notes:
-- `release/0.1.0` was created tracking `origin/main`. Push it with
-  `git push -u origin release/0.1.0`; a bare `git push` would target `main`.
+- Vikas Kumar is the only person working on the project. Treat
+  GitHub as the source of truth, not a local clone.
+- Fetch before branching, and branch from `origin/main`.
 - Claude doesn't run git write commands unless asked (`CLAUDE.md`). The
   `.claude/hooks/git_guard.py` hook prompts for approval.
 
@@ -52,7 +59,7 @@ Git notes:
 | F4 | iOS screenshot protection reports success without working | **Reimplemented; awaiting physical iPhone test.** If it fails, return `supported: false` from `setScreenshotProtection` on iOS (Dart maps that to `ProtectionResult.unsupported`) |
 | F5 | One weak signal = detected | **Fixed** by signal strengths |
 | F6 | iOS mock location reads `CLLocationManager().location` without updates, so location signals rarely fire; no `isSimulatedBySoftware` | Open, on the roadmap |
-| F7 | Android screen recording unsupported; Android 15 has a callback | Open, on the roadmap |
+| F7 | Android screen recording unsupported; Android 15 has a callback | **Fixed in 0.2.0** for Android 15+. The "stopped" event hasn't been observed |
 | F8 | Events don't carry detection results | **Obsolete.** Events were replaced by direct results |
 | F9 | App Store review risk: `posix_spawn`, write to `/private/` | Open; documented on the iOS setup page |
 | F10 | iOS example can't resolve its Swift package while the package folder is named `app` | Open. Flutter 3.44.8 / Xcode 27 bug that also reproduces with a fresh `flutter create --template=plugin`; apps depending on the plugin are unaffected. Build the example from a copy named `device_shield` (CI does). Renaming `app/` to `device_shield/` removes it |
@@ -60,14 +67,16 @@ Git notes:
 ## 4. Open work
 
 1. **Owner's iPhone test** of screenshot protection (`MANUAL_TEST_PLAN.md`
-   §3), then decide F4.
-2. **Physical-device runs**, Android and iOS, including a rooted or
-   jailbroken device if one is available.
-3. **Commit, push, CI.** The iOS job's simulator build step hasn't run in CI
-   yet.
-4. **Publish** (`cd app && flutter pub publish`) and **deploy the docs**
-   (enable GitHub Pages → Source: GitHub Actions). Both are owner actions.
-5. Later: F2 on iOS, F6, F7, and the roadmap items.
+   §3), then decide F4. If blocking fails, iOS returns `unsupported` and the
+   docs, README and CHANGELOG say so in a patch release.
+2. Confirm the docs site is live (GitHub Pages → Source: GitHub Actions).
+3. Physical-device runs, Android and iOS, if devices are available. The
+   docs already say what's unverified.
+4. **Real integrity tokens** (`MANUAL_TEST_PLAN.md` §11): a Play Integrity
+   token from a Play-distributed build, and App Attest on an iPhone.
+5. SSL pinning, F6, and F2 on iOS.
+6. Run the Swift tests in CI, and split `app/lib/src/device_shield.dart`
+   (about 440 lines).
 
 Small cleanups:
 - Both native plugins still register the legacy `device_shield` channel for
@@ -80,21 +89,23 @@ Small cleanups:
 
 ```bash
 app/tool/check.sh                     # format, analyze, tests, all linters
-cd app && flutter test                # 31 package tests
+cd app && flutter test                # 72 package tests
 cd app/example && flutter test        # 2 widget tests
 cd app/example && flutter test integration_test -d <device>   # real native checks
 ```
 
 - **Kotlin tests:** `flutter build apk --debug` in `app/example`, then
   `./gradlew :device_shield:testDebugUnitTest` in `app/example/android` with
-  `JAVA_HOME` set to Android Studio's JDK. 74 passing. In Claude Code, Gradle
+  `JAVA_HOME` set to Android Studio's JDK. 115 passing. In Claude Code, Gradle
   must run unsandboxed (Java ignores the sandbox proxy).
 - **Android emulator:** `flutter emulators --launch Pixel_10_Pro`. Use a
   release APK for manual checks; a debug APK started outside `flutter run`
   can stall on the splash screen.
 - **iOS:** build and test from a copy of `app/` named `device_shield` (F10).
-- **Swift tests** still can't run from the CLI (`swift test` can't resolve
-  UIKit/Flutter). They're linted, not executed.
+- **Swift tests** don't run in CI, and `swift test` can't resolve
+  UIKit/Flutter. To run them, append the files in `ios/device_shield/Tests`
+  to `RunnerTests.swift` in the copy above and use `xcodebuild test`. 84
+  passing on the iOS 26.5 Simulator.
 
 Toolchain: Flutter 3.44.8, Xcode 27, ktlint 1.8.0, detekt 1.23.8,
 SwiftLint 0.65.1.

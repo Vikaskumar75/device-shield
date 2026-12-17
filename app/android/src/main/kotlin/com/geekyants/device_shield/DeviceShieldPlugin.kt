@@ -4,13 +4,22 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.geekyants.device_shield.auth.BiometricAuth
+import com.geekyants.device_shield.auth.BiometricRequest
 import com.geekyants.device_shield.detection.DebuggerDetector
+import com.geekyants.device_shield.detection.DeveloperOptionsDetector
 import com.geekyants.device_shield.detection.EmulatorDetector
+import com.geekyants.device_shield.detection.HookDetector
 import com.geekyants.device_shield.detection.MockLocationDetector
+import com.geekyants.device_shield.detection.ObscuredTouchDetector
 import com.geekyants.device_shield.detection.RootDetector
 import com.geekyants.device_shield.detection.ScreenRecordingDetector
 import com.geekyants.device_shield.detection.ScreenshotDetector
+import com.geekyants.device_shield.integrity.PlayIntegrity
+import com.geekyants.device_shield.protection.OverlayProtection
 import com.geekyants.device_shield.protection.ScreenCaptureProtection
+import com.geekyants.device_shield.protection.SensitiveClipboard
+import com.geekyants.device_shield.storage.SecureStorage
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -76,6 +85,8 @@ class DeviceShieldPlugin internal constructor(
     // already used for the three channel fields above.
     private lateinit var applicationContext: Context
 
+    private val secureStorage by lazy { SecureStorage(applicationContext) }
+
     // Screenshot & Screen Recording Protection: null whenever no Activity
     // is currently attached (before onAttachedToActivity, during a
     // configuration-change gap, or after onDetachedFromActivity) — every
@@ -85,6 +96,12 @@ class DeviceShieldPlugin internal constructor(
 
     private var screenshotProtection = false
     private var appSwitcherProtection = false
+    private var overlayProtection = false
+
+    private val biometrics = BiometricAuth()
+
+    // Created on first use, so apps that never call it don't bind to Play.
+    private val playIntegrity by lazy { PlayIntegrity(applicationContext) }
 
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
         applicationContext = flutterPluginBinding.applicationContext
@@ -115,6 +132,12 @@ class DeviceShieldPlugin internal constructor(
 
             "checkRoot" -> respondInBackground(result) { RootDetector.check(applicationContext) }
 
+            "checkDeveloperOptions" -> respondInBackground(result) {
+                DeveloperOptionsDetector.check(applicationContext)
+            }
+
+            "checkHooking" -> respondInBackground(result) { HookDetector.check() }
+
             // "Jailbreak" is not an Android concept — an honest
             // not-applicable answer, never a false "not jailbroken"
             // (design doc: docs/features/ROOT_JAILBREAK_DETECTION.md).
@@ -132,21 +155,44 @@ class DeviceShieldPlugin internal constructor(
             // checkRoot/checkJailbreak's platform-exclusive concepts.
             "checkMockLocation" -> respondInBackground(result) { MockLocationDetector.check(applicationContext) }
 
+            else -> handleFeature(call, result)
+        }
+    }
+
+    // Protection, storage, authentication and integrity calls.
+    private fun handleFeature(call: MethodCall, result: Result) {
+        when (call.method) {
             "setScreenshotProtection" -> setProtection(call, result) { screenshotProtection = it }
 
             "isScreenCaptureActive" -> result.success(ScreenRecordingDetector.check())
+
+            "copySensitive" -> {
+                val text = call.argument<String>("text") ?: ""
+                val clearAfterMillis = call.argument<Number>("clearAfterMillis")?.toLong() ?: 0L
+                result.success(mapOf("copied" to SensitiveClipboard.copy(applicationContext, text, clearAfterMillis)))
+            }
 
             // FLAG_SECURE also hides the Recents thumbnail, so on Android both
             // protections are the same flag. Each keeps its own state, and the
             // flag stays set while either is on.
             "setAppSwitcherProtection" -> setProtection(call, result) { appSwitcherProtection = it }
 
-            else -> {
-                // Bridge transport is registered; most detector/security
-                // method handlers don't exist yet — that is out of scope
-                // until each one's own milestone lands.
-                result.notImplemented()
-            }
+            "setOverlayProtection" -> setOverlayProtection(call, result)
+
+            in SECURE_STORAGE_METHODS -> respondInBackground(result) { secureStorage.handle(call) }
+
+            "biometricAvailability" -> result.success(
+                mapOf("status" to BiometricAuth.availability(applicationContext))
+            )
+
+            "authenticateWithBiometrics" -> authenticateWithBiometrics(call, result)
+
+            "requestPlayIntegrityToken" -> playIntegrity.requestToken(
+                cloudProjectNumber = call.argument<Number>("cloudProjectNumber")?.toLong() ?: 0L,
+                requestHash = call.argument<String>("requestHash").orEmpty()
+            ) { result.success(it) }
+
+            else -> result.notImplemented()
         }
     }
 
@@ -183,6 +229,39 @@ class DeviceShieldPlugin internal constructor(
         result.success(mapOf("applied" to true))
     }
 
+    private fun setOverlayProtection(call: MethodCall, result: Result) {
+        val currentActivity = activity
+        if (currentActivity == null) {
+            result.success(mapOf("applied" to false))
+            return
+        }
+        val enabled = call.argument<Boolean>("enabled") ?: false
+        val applied = OverlayProtection.apply(currentActivity, enabled)
+        if (applied) overlayProtection = enabled
+        result.success(mapOf("applied" to applied))
+    }
+
+    private fun authenticateWithBiometrics(call: MethodCall, result: Result) {
+        val reply = { status: String -> result.success(mapOf("status" to status)) }
+        val currentActivity = activity
+        when {
+            !BiometricAuth.isSupported(android.os.Build.VERSION.SDK_INT) -> reply(BiometricAuth.STATUS_UNSUPPORTED)
+
+            // No activity to show the prompt over, or a prompt already showing.
+            currentActivity == null || biometrics.isBusy -> reply(BiometricAuth.STATUS_ERROR)
+
+            else -> biometrics.authenticate(
+                currentActivity,
+                BiometricRequest(
+                    title = call.argument<String>("title").orEmpty(),
+                    reason = call.argument<String>("reason").orEmpty(),
+                    cancelLabel = call.argument<String>("cancelLabel").orEmpty()
+                ),
+                reply
+            )
+        }
+    }
+
     private fun applyFlagSecure(currentActivity: Activity) {
         if (screenshotProtection || appSwitcherProtection) {
             ScreenCaptureProtection.enable(currentActivity)
@@ -206,15 +285,25 @@ class DeviceShieldPlugin internal constructor(
     private fun attachActivity(currentActivity: Activity) {
         activity = currentActivity
         startObservingScreenshots(currentActivity)
+        ObscuredTouchDetector.start(currentActivity) {
+            sendEvent("onObscuredTouch", emptyMap<String, Any>())
+        }
+        ScreenRecordingDetector.start(currentActivity) { isRecorded ->
+            sendEvent("onScreenCaptureStateChanged", mapOf("isCaptured" to isRecorded))
+        }
         // A configuration change (e.g. rotation) creates a new window without
         // FLAG_SECURE. Re-apply protection that was on. Only when on, so a
         // flag the host app set itself is left alone.
         if (screenshotProtection || appSwitcherProtection) {
             ScreenCaptureProtection.enable(currentActivity)
         }
+        if (overlayProtection) OverlayProtection.apply(currentActivity, true)
     }
 
     override fun onDetachedFromActivity() {
+        // Not on a configuration change: the system prompt survives rotation
+        // and reports to the app's main executor, not to the old activity.
+        biometrics.cancel()
         detachActivity()
     }
 
@@ -232,7 +321,11 @@ class DeviceShieldPlugin internal constructor(
     }
 
     private fun detachActivity() {
-        activity?.let { ScreenshotDetector.stop(it) }
+        activity?.let {
+            ScreenshotDetector.stop(it)
+            ObscuredTouchDetector.stop(it)
+            ScreenRecordingDetector.stop(it)
+        }
         activity = null
     }
 
@@ -272,6 +365,13 @@ class DeviceShieldPlugin internal constructor(
     }
 
     private companion object {
+        val SECURE_STORAGE_METHODS = setOf(
+            "secureStorageRead",
+            "secureStorageWrite",
+            "secureStorageDelete",
+            "secureStorageDeleteAll"
+        )
+
         /**
          * One thread for the whole process, so checks run one at a time:
          * `MockLocationDetector` keeps the previous fix in memory. It's a
@@ -289,5 +389,15 @@ class DeviceShieldPlugin internal constructor(
             val handler = Handler(Looper.getMainLooper())
             Executor { command -> handler.post(command) }
         }
+    }
+}
+
+private fun SecureStorage.handle(call: MethodCall): Map<String, Any?> {
+    val key = call.argument<String>("key") ?: ""
+    return when (call.method) {
+        "secureStorageRead" -> read(key)
+        "secureStorageWrite" -> write(key, call.argument<String>("value") ?: "")
+        "secureStorageDelete" -> delete(key)
+        else -> deleteAll()
     }
 }

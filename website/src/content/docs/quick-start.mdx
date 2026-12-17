@@ -20,8 +20,8 @@ Future<void> checkDevice() async {
 }
 ```
 
-There's nothing to initialise and nothing throws. `check()` runs every
-check and returns a [`SecurityReport`](../reference/api/#securityreport).
+There's nothing to initialise and checks never throw. `check()` runs every
+check except [developer options](../detection/developer-options/) and returns a [`SecurityReport`](../reference/api/#securityreport).
 A check that doesn't exist on the current platform, such as root on iOS,
 comes back as `CheckStatus.notApplicable`.
 

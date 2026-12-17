@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:device_shield/device_shield.dart';
 import 'package:flutter/material.dart';
@@ -37,10 +38,12 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   SecurityReport? _report;
+  CheckResult? _developerOptions;
   bool _checking = false;
 
   bool _screenshotProtection = false;
   bool _appSwitcherProtection = false;
+  bool _overlayProtection = false;
   bool? _screenRecorded;
   final List<String> _events = [];
   final List<StreamSubscription<Object?>> _subscriptions = [];
@@ -49,7 +52,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _subscriptions
-      ..add(DeviceShield.screenshots.listen((_) => _log('Screenshot taken')))
+      ..add(DeviceShield.events.listen(_logSecurityEvent))
       ..add(
         DeviceShield.screenRecordingChanges.listen((recording) {
           setState(() => _screenRecorded = recording);
@@ -72,10 +75,14 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _runChecks() async {
     setState(() => _checking = true);
-    final report = await DeviceShield.check();
+    final (report, developerOptions) = await (
+      DeviceShield.check(),
+      DeviceShield.checkDeveloperOptions(),
+    ).wait;
     if (!mounted) return;
     setState(() {
       _report = report;
+      _developerOptions = developerOptions;
       _checking = false;
     });
   }
@@ -106,6 +113,71 @@ class _HomePageState extends State<HomePage> {
       '${screenshot ? 'Screenshot' : 'App-switcher'} protection '
       '${enabled ? 'on' : 'off'}: ${result.name}',
     );
+  }
+
+  Future<void> _setOverlayProtection(bool enabled) async {
+    final result = await DeviceShield.setOverlayProtection(enabled);
+    if (!mounted) return;
+    if (result == ProtectionResult.applied) {
+      setState(() => _overlayProtection = enabled);
+    }
+    _log('Overlay protection ${enabled ? 'on' : 'off'}: ${result.name}');
+  }
+
+  Future<void> _copyAccountNumber() async {
+    final copied = await DeviceShield.copySensitive(
+      '4821 0000 1234',
+      clearAfter: const Duration(seconds: 15),
+    );
+    _log(
+      copied
+          ? 'Account number copied; cleared in 15 s'
+          : 'Account number not copied',
+    );
+  }
+
+  Future<void> _authenticate() async {
+    final availability = await DeviceShield.biometricAvailability();
+    final result = await DeviceShield.authenticateWithBiometrics(
+      title: 'Confirm it\'s you',
+      reason: 'Authenticate to view your balance',
+    );
+    _log('Biometrics (${availability.name}): ${result.name}');
+  }
+
+  // Pass your own with --dart-define=CLOUD_PROJECT_NUMBER=<number>.
+  static const _cloudProjectNumber = int.fromEnvironment(
+    'CLOUD_PROJECT_NUMBER',
+    defaultValue: 1,
+  );
+
+  Future<void> _requestIntegrity() async {
+    // A real app hashes the request it is about to send to its server.
+    const requestHash = 'example-request-hash';
+    final result = Platform.isIOS
+        ? await DeviceShield.appAttest.generateKey()
+        : await DeviceShield.requestPlayIntegrityToken(
+            requestHash: requestHash,
+            cloudProjectNumber: _cloudProjectNumber,
+          );
+    _log('Integrity: $result');
+  }
+
+  // Protection, biometric and recording events are logged where they're
+  // triggered, so only the rest are logged here.
+  void _logSecurityEvent(SecurityEvent event) {
+    final message = switch (event) {
+      ScreenshotTaken() => 'Screenshot taken',
+      ObscuredTouchDetected() => 'Tap through another app\'s window',
+      CheckCompleted(:final result) when result.detected =>
+        'Detected ${result.type.name}: '
+            '${result.signals.map((signal) => signal.id).join(', ')}',
+      CheckCompleted() ||
+      ScreenRecordingChanged() ||
+      ProtectionChanged() ||
+      BiometricAuthenticationCompleted() => null,
+    };
+    if (message != null) _log(message);
   }
 
   void _log(String message) {
@@ -143,7 +215,8 @@ class _HomePageState extends State<HomePage> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else
-              for (final result in report.all) _CheckTile(result),
+              for (final result in [...report.all, ?_developerOptions])
+                _CheckTile(result),
             const SizedBox(height: 24),
             const _SectionHeader(title: 'Screen'),
             SwitchListTile(
@@ -160,6 +233,12 @@ class _HomePageState extends State<HomePage> {
               onChanged: (value) =>
                   _setProtection(screenshot: false, enabled: value),
             ),
+            SwitchListTile(
+              title: const Text('Overlay protection'),
+              subtitle: const Text('Blocks taps through other apps\' windows'),
+              value: _overlayProtection,
+              onChanged: _setOverlayProtection,
+            ),
             ListTile(
               title: const Text('Screen being recorded'),
               trailing: Text(switch (_screenRecorded) {
@@ -168,12 +247,36 @@ class _HomePageState extends State<HomePage> {
                 null => 'Unknown on this platform',
               }),
             ),
-            const Card(
+            Card(
               child: ListTile(
-                leading: Icon(Icons.account_balance),
-                title: Text('Sample sensitive content'),
-                subtitle: Text('Account •••• 4821 · Balance 12,450.00'),
+                leading: const Icon(Icons.account_balance),
+                title: const Text('Sample sensitive content'),
+                subtitle: const Text('Account •••• 4821 · Balance 12,450.00'),
+                trailing: IconButton(
+                  tooltip: 'Copy account number',
+                  icon: const Icon(Icons.copy),
+                  onPressed: _copyAccountNumber,
+                ),
               ),
+            ),
+            const SizedBox(height: 24),
+            const _SectionHeader(title: 'Authentication'),
+            ListTile(
+              leading: const Icon(Icons.fingerprint),
+              title: const Text('Authenticate with biometrics'),
+              onTap: _authenticate,
+            ),
+            const SizedBox(height: 24),
+            const _SectionHeader(title: 'App integrity'),
+            ListTile(
+              leading: const Icon(Icons.verified_user),
+              title: Text(
+                Platform.isIOS
+                    ? 'Generate an App Attest key'
+                    : 'Request a Play Integrity token',
+              ),
+              subtitle: const Text('Your server must verify the result'),
+              onTap: _requestIntegrity,
             ),
             const SizedBox(height: 24),
             const _SectionHeader(title: 'Events'),
@@ -224,6 +327,8 @@ class _CheckTile extends StatelessWidget {
     CheckType.emulator: 'Emulator / simulator',
     CheckType.debugger: 'Debugger',
     CheckType.mockLocation: 'Mock location',
+    CheckType.developerOptions: 'Developer options (not in check())',
+    CheckType.hooking: 'Runtime hooks',
   };
 
   @override

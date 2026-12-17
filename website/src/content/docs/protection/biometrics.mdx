@@ -1,0 +1,80 @@
+---
+title: Biometric authentication
+description: Ask the user to confirm it's them with a fingerprint, face or Face ID, with device_shield on Android and iOS.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+```dart
+final availability = await DeviceShield.biometricAvailability();
+if (availability == BiometricAvailability.available) {
+  final result = await DeviceShield.authenticateWithBiometrics(
+    title: 'Confirm it\'s you', // Android only
+    reason: 'Authenticate to view your balance',
+  );
+  if (result == BiometricResult.success) {
+    // show the balance
+  }
+}
+```
+
+The prompt is the system's own: `BiometricPrompt` on Android 9+ and
+LocalAuthentication (Face ID or Touch ID) on iOS. There's no passcode
+fallback, and no third-party package is involved.
+
+<Aside type="caution">
+  The result is a decision made inside your app's process. On a rooted,
+  jailbroken or hooked device, an attacker can make it return `success`.
+  Use it to gate what the user sees, not to release secrets a server should
+  protect. For those, check the session on your server, and consider
+  [hook detection](../../detection/hooking/) and app integrity.
+</Aside>
+
+## Results
+
+| `BiometricResult` | Meaning |
+|---|---|
+| `success` | The user authenticated |
+| `canceled` | The user canceled, or the system dismissed the prompt, for example when the app went to the background |
+| `failed` | The prompt ended without a match, for example on a timeout |
+| `lockedOut` | Too many failed attempts |
+| `notEnrolled` | Nothing is enrolled |
+| `notAvailable` | No usable hardware, the hardware is busy, or (iOS) no passcode is set |
+| `missingUsageDescription` | iOS: the device uses Face ID and your `Info.plist` has no `NSFaceIDUsageDescription` |
+| `unsupported` | Below Android 9 |
+| `error` | Anything else, including a second prompt while one is showing |
+
+`biometricAvailability()` uses the same names, so you can decide whether to
+offer biometric sign-in before asking.
+
+## Android
+
+- Android 11+ allows only Class 3 (strong) biometrics. Android 10 and 9 use
+  what the platform allows in `BiometricPrompt`, which on Android 9 is
+  fingerprints only.
+- `title` is shown as the prompt's title, `reason` under it, and
+  `cancelLabel` on its button.
+- The plugin declares `USE_BIOMETRIC`, a normal permission granted at
+  install.
+- If the user rotates the device, the prompt stays up. If the activity is
+  destroyed, the prompt is dismissed and the call returns `canceled`.
+
+## iOS
+
+Add a Face ID usage description to `ios/Runner/Info.plist`:
+
+```xml
+<key>NSFaceIDUsageDescription</key>
+<string>Use Face ID to confirm it's you.</string>
+```
+
+Without it, iOS terminates an app that shows a Face ID prompt. The SDK checks
+first and returns `missingUsageDescription` instead. Touch ID needs no entry.
+
+`title` isn't used on iOS: the system shows your app's name and `reason`.
+The "Enter Password" button is hidden.
+
+## Limitations
+
+- No passcode fallback, and no way to tell which biometric the device uses.
+- Android 9 was not tested.

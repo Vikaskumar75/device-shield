@@ -14,6 +14,12 @@ import XCTest
 /// across test methods in the same process — every test calls `stop()` in
 /// `tearDown` to avoid leaking a registration into the next test.
 final class ScreenshotDetectorTests: XCTestCase {
+  // The host app may already have started the detector before any test runs.
+  override func setUp() {
+    super.setUp()
+    ScreenshotDetector.stop()
+  }
+
   override func tearDown() {
     ScreenshotDetector.stop()
     super.tearDown()

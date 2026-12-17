@@ -16,6 +16,12 @@ enum CheckType {
 
   /// A mocked (fake) location.
   mockLocation,
+
+  /// Developer options or debugging turned on in Android settings.
+  developerOptions,
+
+  /// An instrumentation framework (Frida, Xposed, Substrate) hooking the app.
+  hooking,
 }
 
 /// The outcome of a single check.
@@ -145,6 +151,7 @@ class SecurityReport {
     required this.emulator,
     required this.debugger,
     required this.mockLocation,
+    required this.hooking,
   });
 
   /// Root detection (Android; not applicable on iOS).
@@ -162,6 +169,9 @@ class SecurityReport {
   /// Mock location detection.
   final MockLocationResult mockLocation;
 
+  /// Runtime hook detection (Frida, Xposed, Substrate).
+  final CheckResult hooking;
+
   /// Every result in this report.
   List<CheckResult> get all => [
     root,
@@ -169,6 +179,7 @@ class SecurityReport {
     emulator,
     debugger,
     mockLocation,
+    hooking,
   ];
 
   /// The results with [CheckStatus.detected].

@@ -15,6 +15,29 @@ void main() {
       const CheckResult(type: CheckType.root, status: CheckStatus.clear),
       const MockLocationResult(status: CheckStatus.clear),
       ProtectionResult.applied,
+      DeviceShield.secureStorage,
+      SecureStorageError.unreadable,
+      const SecureStorageException(SecureStorageError.failed),
+      BiometricAvailability.available,
+      BiometricResult.success,
+      IntegrityError.failed,
+      const IntegritySuccess('token'),
+      const IntegrityFailure(IntegrityError.failed),
+      DeviceShield.appAttest,
+      AppAttest.clientDataHashLength,
+      Protection.overlay,
+      CheckCompleted(
+        const CheckResult(type: CheckType.root, status: CheckStatus.clear),
+      ),
+      ScreenshotTaken(),
+      ScreenRecordingChanged(isRecorded: false),
+      ObscuredTouchDetected(),
+      ProtectionChanged(
+        protection: Protection.overlay,
+        enabled: true,
+        result: ProtectionResult.applied,
+      ),
+      BiometricAuthenticationCompleted(BiometricResult.success),
     ];
     const clear = CheckResult(type: CheckType.root, status: CheckStatus.clear);
     const report = SecurityReport(
@@ -23,9 +46,10 @@ void main() {
       emulator: clear,
       debugger: clear,
       mockLocation: MockLocationResult(status: CheckStatus.clear),
+      hooking: clear,
     );
 
-    expect(types, hasLength(7));
+    expect(types, hasLength(24));
     expect(report.anyDetected, isFalse);
   });
 
@@ -38,10 +62,23 @@ void main() {
       DeviceShield.checkEmulator,
       DeviceShield.checkDebugger,
       DeviceShield.checkMockLocation,
+      DeviceShield.checkDeveloperOptions,
+      DeviceShield.checkHooking,
       DeviceShield.isScreenRecorded,
       DeviceShield.setScreenshotProtection,
       DeviceShield.setAppSwitcherProtection,
+      DeviceShield.setOverlayProtection,
+      () => DeviceShield.obscuredTouches,
+      DeviceShield.copySensitive,
+      DeviceShield.biometricAvailability,
+      DeviceShield.authenticateWithBiometrics,
+      DeviceShield.requestPlayIntegrityToken,
+      DeviceShield.appAttest.isSupported,
+      DeviceShield.appAttest.generateKey,
+      DeviceShield.appAttest.attestKey,
+      DeviceShield.appAttest.generateAssertion,
+      () => DeviceShield.events,
     ];
-    expect(entryPoints, hasLength(9));
+    expect(entryPoints, hasLength(22));
   });
 }

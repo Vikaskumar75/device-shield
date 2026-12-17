@@ -12,5 +12,9 @@
 /// ```
 library;
 
+export 'src/biometrics.dart';
 export 'src/device_shield.dart' show DeviceShield;
+export 'src/integrity.dart' hide invokeIntegrity;
 export 'src/results.dart';
+export 'src/secure_storage.dart';
+export 'src/security_events.dart' hide SecurityEventHub;

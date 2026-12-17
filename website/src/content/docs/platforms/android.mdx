@@ -5,7 +5,10 @@ description: What device_shield adds to your Android app, and what you need to c
 
 import { Aside } from '@astrojs/starlight/components';
 
-Minimum: **API 21**. The plugin compiles against API 36 with Java 17.
+Minimum: **API 23**. The plugin compiles against API 36 with Java 17. It
+depends on `com.google.android.play:integrity` for
+[app integrity](../../protection/app-integrity/), which pulls in Google Play
+services libraries.
 
 ## Merged into your manifest
 
@@ -23,6 +26,25 @@ Screenshot detection on Android 14 (API 34) and later uses
 a *normal* permission: granted at install, with no prompt. Older Android
 versions ignore it.
 
+### Other normal permissions
+
+```xml
+<uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+<uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
+<uses-permission android:name="android.permission.USE_BIOMETRIC" />
+```
+
+All three are *normal* permissions, granted at install with no prompt:
+
+- `HIDE_OVERLAY_WINDOWS`: [overlay protection](../../protection/overlay/)
+  hides other apps' overlays on Android 12 (API 31) and later.
+- `DETECT_SCREEN_RECORDING`: screen recording detection on Android 15
+  (API 35) and later.
+- `USE_BIOMETRIC`: the [biometric prompt](../../protection/biometrics/) on
+  Android 9 (API 28) and later.
+
+Older Android versions ignore the ones they don't know.
+
 ### `<queries>` package visibility
 
 Android 11 (API 30) and later hide other installed apps unless you declare
@@ -39,6 +61,12 @@ restricts.
   but the matching signals then stop working without an error. Removing
   `DETECT_SCREEN_CAPTURE` disables screenshot detection on API 34+.
 </Aside>
+
+### From the Play Integrity library
+
+The `com.google.android.play:integrity` dependency merges two entries of
+its own: a non-exported `PlayCoreDialogWrapperActivity` (Play's dialogs) and
+the `com.google.android.gms.version` meta-data. Neither adds a permission.
 
 ## Location permission (for mock location)
 
