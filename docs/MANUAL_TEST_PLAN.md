@@ -242,7 +242,8 @@ passed on the iOS 26.5 Simulator, run by appending them to the example's
 `RunnerTests.swift` in a copy named `device_shield` (`swift test` can't
 resolve UIKit and Flutter).
 
-Not yet observed, and needed before release:
+Not yet observed. 0.2.0 shipped without these (owner's decision, 2026-12-17);
+they're still needed:
 
 1. **A real Play Integrity token.** Link a Cloud project in the Play Console,
    install the example through internal app sharing, and run it with
